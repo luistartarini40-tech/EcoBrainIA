@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EcoBrain.AI — Sobre Nós</title>
+  <link rel="icon" type="image/png" href="assets/img/logo.png" />
+  <meta name="description"
+    content="História, missão, visão e valores do projeto EcoBrain.AI. Integrantes do grupo e funções." />
+
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/layout.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+  <link rel="stylesheet" href="assets/css/responsive.css" />
+</head>
+
+<body>
+
+  <header class="site-header" role="banner">
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html" aria-label="Página inicial">
+        <img src="assets/img/logo.png" alt="" class="logo" width="36" height="36" />
+        <span class="brand-name">EcoBrain.AI</span>
+      </a>
+      <button id="menuToggle" class="menu-toggle" aria-expanded="false" aria-controls="primaryNav">☰</button>
+      <nav id="primaryNav" class="nav" aria-label="Navegação primária">
+        <a href="index.html">Início</a>
+        <a href="sobre.html">Sobre Nós</a>
+        <a href="servicos.html">Serviços</a>
+        <a href="contato.html">Contato</a>
+        <a href="app/app.html" class="badge">Entrar no App</a>
+        <button id="themeToggle" class="btn ghost" aria-pressed="false" aria-label="Alternar tema">🌙</button>
+        <div class="font-controls" aria-label="Controles de fonte">
+          <button id="fontDec" class="btn ghost" aria-label="Diminuir fonte">A-</button>
+          <button id="fontInc" class="btn ghost" aria-label="Aumentar fonte">A+</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="page-hero">
+      <div class="container">
+        <h1>Sobre Nós</h1>
+        <p class="lead">Unimos tecnologia e sustentabilidade para descarbonizar a indústria de forma acessível e
+          contínua.</p>
+      </div>
+    </section>
+
+    <section class="container" aria-labelledby="sec-historia">
+      <h2 id="sec-historia">História</h2>
+      <p>A EcoBrain.AI nasce como projeto de <strong>Startup Explorer</strong>, com a proposta de transformar
+        diagnósticos pontuais em um processo digital e evolutivo de redução de emissões. O foco é democratizar o
+        acesso a ferramentas de monitoramento e gestão de carbono para pequenas e médias indústrias.</p>
+
+      <div class="grid two about-grid">
+        <div class="card">
+          <h3>Missão</h3>
+          <p>Permitir que indústrias de todos os portes meçam e reduzam suas emissões com dados simples e planos
+            práticos.</p>
+        </div>
+        <div class="card">
+          <h3>Visão</h3>
+          <p>Tornar-se referência no apoio à descarbonização industrial no Brasil e na América Latina.</p>
+        </div>
+        <div class="card">
+          <h3>Valores</h3>
+          <ul>
+            <li>Transparência e responsabilidade</li>
+            <li>Inovação com foco em impacto</li>
+            <li>Acessibilidade e inclusão</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>Aderência ao regulamento</h3>
+          <p>Estrutura multi-páginas, CSS e JS externos, responsividade, acessibilidade, formulário funcional e
+            documentação README — conforme Startup Explorer.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="team container" aria-labelledby="sec-time">
+      <h2 id="sec-time">Equipe</h2>
+      <div class="grid four team-grid">
+        <div class="member">
+          <div class="avatar"><img src="assets/img/bruno.jpg" alt="Foto de Bruno Montagnoli"></div>
+          <strong>Bruno Montagnoli</strong>
+          <span>Fundador(a)</span>
+        </div>
+        <div class="member">
+          <div class="avatar"><img src="assets/img/rapha.jpg" alt="Foto de Raphaela Mello"></div>
+          <strong>Raphaela Mello</strong>
+          <span>Fundador(a)</span>
+        </div>
+        <div class="member">
+          <div class="avatar"><img src="assets/img/japa.jpg" alt="Foto de Luís Tartarini"></div>
+          <strong>Luís Tartarini</strong>
+          <span>Fundador(a)</span>
+        </div>
+        <div class="member">
+          <div class="avatar"><img src="assets/img/enzo.jpg" alt="Foto de Enzo Silva"></div>
+          <strong>Enzo Silva</strong>
+          <span>Fundador(a)</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-grid">
+      <div>
+        <strong>EcoBrain.AI</strong>
+        <p class="muted">Startup Explorer — Projeto acadêmico</p>
+        <small class="muted">© <span id="year"></span> EcoBrain.AI. Todos os direitos reservados.</small>
+      </div>
+      <div>
+        <p><strong>LGPD &amp; Ética</strong><br>
+          Este site é demonstrativo e não armazena dados sensíveis. No ambiente de produção, inserir Política de
+          Privacidade, Termos de Uso e Aviso de Cookies.</p>
+      </div>
+      <div>
+        <p><strong>Acessibilidade</strong><br>
+          Ajuste o tamanho da fonte (A-/A+), ative o modo escuro e navegue por teclado (Tab/Shift+Tab).</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/tema.js" defer></script>
+  <script src="assets/js/validar.js" defer></script>
+
+</body>
+
+</html>

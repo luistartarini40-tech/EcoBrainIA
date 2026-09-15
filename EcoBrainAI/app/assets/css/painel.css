@@ -1,0 +1,195 @@
+/* ============================================================
+   APP / PAINEL.CSS
+   ------------------------------------------------------------
+   Estilos das abas "Dashboard", "Tarefas" e "Relatório":
+   cartões de KPI, barras de participação por fonte, barra de
+   progresso do plano, acordeão de tarefas e tabela de relatório.
+   ============================================================ */
+
+/* ---- Dashboard: KPIs ---- */
+.kpi strong { display: block; font-size: 1.6rem; color: var(--color-primary-dark); }
+html.dark .kpi strong { color: var(--color-primary); }
+
+/* ---- Barras "Fontes de Emissão" ---- */
+.bars { display: flex; flex-direction: column; gap: var(--space-4); }
+.bar span {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-1);
+}
+/* .bar-track = trilha cinza de fundo; .bar-fill = preenchimento
+   verde cuja largura (width) o JS (utils.js, função calc()) ajusta
+   conforme a participação de cada fonte no total de emissões. */
+.bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--color-bg-alt);
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  width: 0%;
+  transition: width .3s ease;
+}
+
+/* ---- Progresso do plano ---- */
+.progress {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--color-bg-alt);
+  overflow: hidden;
+  margin-bottom: var(--space-4);
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent));
+  width: 0%;
+  transition: width .3s ease;
+}
+.progress-list { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.progress-list li {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  padding: var(--space-2) 0;
+  border-bottom: 1px dashed var(--color-border);
+}
+.progress-list li:last-child { border-bottom: none; }
+
+/* Texto de introdução da aba Tarefas — parágrafo comum, só com uma
+   largura máxima pra não esticar a linha de leitura a mais que o
+   necessário em telas largas. */
+.intro { max-width: 68ch; }
+
+/* ---- Filtro de tarefas ----
+   Cada campo é um <label class="filter-field"> com um texto curto
+   (ex.: "Área") em cima do input/select — troca os placeholders
+   genéricos de antes por um rótulo sempre visível, mais claro. */
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  align-items: flex-end;
+}
+.filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  flex: 1 1 160px;
+  font-weight: 600;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  margin-bottom: 0; /* sobrescreve a margem grande do <label> padrão */
+}
+.filter-field input, .filter-field select { margin-top: 0; }
+.filter #clearDone { flex-shrink: 0; }
+
+/* ---- Aviso de "nada encontrado" no filtro ---- */
+.empty-state {
+  text-align: center;
+  padding: var(--space-5);
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+/* ---- Acordeão de tarefas ---- */
+.accordion { display: flex; flex-direction: column; gap: var(--space-3); }
+.group {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+.group h3 {
+  margin: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  font-size: 1rem;
+}
+/* Nome do grupo + selinho de nível de custo (ex.: "Energia" + "Baixo custo") */
+.group-title { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+.level-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+}
+.level-badge.level-baixo { background: var(--color-primary-light); color: var(--color-primary-dark); }
+html.dark .level-badge.level-baixo { color: var(--color-primary); }
+.level-badge.level-medio { background: var(--color-bg-alt); color: var(--color-text-muted); border: 1px solid var(--color-border); }
+.level-badge.level-alto { background: color-mix(in srgb, var(--color-danger) 15%, transparent); color: var(--color-danger); }
+
+/* Contador "2/6" + botão de abrir/fechar (seta), à direita do título */
+.group-meta { display: flex; align-items: center; gap: var(--space-3); }
+.group-count { font-size: 0.8rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: transparent;
+  cursor: pointer;
+  color: var(--color-text-muted);
+}
+.toggle:hover { background: var(--color-bg-alt); color: var(--color-text); }
+/* A seta gira 180° quando o grupo está aberto — dá a entender que
+   é a MESMA seta "virando", em vez de trocar o texto Abrir/Fechar. */
+.chevron { display: inline-block; font-size: 0.9rem; transition: transform 0.15s ease; }
+.group.open .toggle .chevron { transform: rotate(180deg); }
+
+.group .content {
+  display: none;
+  padding: 0 var(--space-4) var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.group.open .content { display: block; padding-top: var(--space-4); }
+
+.task-item {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-2) 0;
+}
+.task-item input[type="checkbox"] { width: auto; margin-top: 0.3rem; }
+.task-item label { margin: 0; font-weight: 400; cursor: pointer; }
+
+/* ---- Tabela de relatório ---- */
+table.report { width: 100%; border-collapse: collapse; }
+table.report th, table.report td {
+  text-align: left;
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.9rem;
+}
+table.report thead th { color: var(--color-text-muted); font-weight: 600; }
+table.report tfoot th { border-top: 2px solid var(--color-border); border-bottom: none; }
+
+#reportTasks { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+
+.report-actions { display: flex; gap: var(--space-3); margin: var(--space-4) 0; }
+
+/* ---- Impressão (botão "Exportar/Imprimir PDF") ----
+   Ao chamar window.print(), o navegador oferece "Salvar como PDF" —
+   é assim que geramos o "relatório em PDF" sem precisar de nenhuma
+   biblioteca extra. Estas regras escondem o que não interessa num
+   relatório impresso (menu, abas, botões, sidebar). */
+@media print {
+  .site-header, .sidebar, .report-actions, .filter, #calcForm,
+  .app > .content > .tab:not(#tab-relatorio) {
+    display: none !important;
+  }
+  .app { display: block; }
+  body { background: #fff; color: #000; }
+  .card { box-shadow: none; border: 1px solid #ccc; }
+}

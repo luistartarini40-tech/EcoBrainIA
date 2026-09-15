@@ -1,0 +1,113 @@
+/* ============================================================
+   COMPONENTS.CSS
+   ------------------------------------------------------------
+   Peças reutilizáveis: botões, cards, badges, formulários,
+   mapa, controles de acessibilidade. Usado no site inteiro.
+   (O app tem seus próprios componentes extras em app/assets/css)
+   ============================================================ */
+
+/* ---- Botões ----
+   .btn = base. Combine com .primary, .ghost ou .danger. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.7rem 1.2rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 700;
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-decoration: none !important;
+  line-height: 1;
+  transition: transform .05s ease, box-shadow .15s ease, background-color .15s ease;
+}
+.btn:hover { box-shadow: var(--shadow-sm); }
+.btn:active { transform: translateY(1px); }
+
+.btn.primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+.btn.primary:hover { background: var(--color-primary-dark); border-color: var(--color-primary-dark); }
+
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+.btn.ghost:hover { background: var(--color-bg-alt); }
+
+.btn.danger {
+  background: transparent;
+  border-color: var(--color-danger);
+  color: var(--color-danger);
+}
+.btn.danger:hover { background: var(--color-danger); color: #fff; }
+
+/* Botão em destaque no menu ("Entrar no App") */
+.badge {
+  background: var(--color-primary);
+  color: #fff !important;
+  padding: 0.5rem 0.9rem;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-decoration: none !important;
+}
+.badge:hover { background: var(--color-primary-dark); }
+
+/* ---- Cards ---- */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-5);
+  box-shadow: var(--shadow-sm);
+}
+.card h3 { margin-bottom: var(--space-2); }
+.card p:last-child { margin-bottom: 0; }
+
+/* ---- Formulários (contato, etc.) ---- */
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: var(--space-4);
+  color: var(--color-text);
+}
+input, textarea, select {
+  display: block;
+  width: 100%;
+  margin-top: var(--space-2);
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+input:focus, textarea:focus, select:focus {
+  border-color: var(--color-primary);
+}
+.form-actions { display: flex; align-items: center; gap: var(--space-4); margin-top: var(--space-2); }
+
+#formFeedback.ok { color: var(--color-primary-dark); font-weight: 600; }
+html.dark #formFeedback.ok { color: var(--color-primary); }
+#formFeedback.error { color: var(--color-danger); font-weight: 600; }
+
+.socials { margin-top: var(--space-5); display: flex; gap: var(--space-3); font-size: 0.9rem; }
+
+.map {
+  width: 100%;
+  height: 320px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+/* ---- Controles de fonte / tema no header ---- */
+#themeToggle { font-size: 1rem; padding: 0.55rem 0.7rem; }
+.font-controls .btn { padding: 0.4rem 0.6rem; font-size: 0.8rem; }

@@ -1,0 +1,54 @@
+/* ============================================================
+   RESPONSIVE.CSS
+   ------------------------------------------------------------
+   Ajustes para telas menores. Carregar por último para que
+   essas regras "vençam" as de layout.css em telas estreitas.
+   ============================================================ */
+
+/* Tablet */
+@media (max-width: 960px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .grid.four { grid-template-columns: repeat(2, 1fr); }
+  .footer-grid { grid-template-columns: 1fr 1fr; }
+}
+
+/* Celular */
+@media (max-width: 720px) {
+  :root { --header-h: 64px; }
+
+  .menu-toggle { display: inline-flex; }
+
+  /* O menu vira um painezinho flutuante ancorado do lado direito
+     (embaixo do próprio botão ☰, que fica à direita do cabeçalho)
+     em vez de uma faixa esticando a tela inteira — fica mais claro
+     que ele "sai" do botão que a pessoa clicou. Escondido por
+     padrão; a classe .show é adicionada pelo JS (validar.js) ao
+     clicar no botão hambúrguer. */
+  .nav {
+    position: absolute;
+    top: calc(var(--header-h) + var(--space-2));
+    right: var(--space-5);
+    left: auto;
+    width: min(230px, calc(100vw - var(--space-5) * 2));
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-lg);
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+    padding: var(--space-3);
+    display: none;
+  }
+  .nav.show { display: flex; }
+  .nav a:not(.badge) { padding: var(--space-2) var(--space-1); }
+  .nav .badge { justify-content: center; }
+  .font-controls { justify-content: flex-start; padding: var(--space-2) var(--space-1) 0; }
+
+  .grid.two, .grid.three, .grid.four { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: 1fr; gap: var(--space-5); }
+
+  .hero { padding: var(--space-6) 0; }
+  .hero .actions { flex-direction: column; align-items: stretch; }
+  .hero .actions .btn { text-align: center; }
+}

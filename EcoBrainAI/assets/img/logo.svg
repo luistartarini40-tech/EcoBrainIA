@@ -1,0 +1,25 @@
+<!--
+  LOGO.SVG — marca da EcoBrain.AI
+  Ícone vetorial (não é uma foto/print): por isso fica nítido em
+  qualquer tamanho, do favicon de 16px ao logo grande, e o arquivo
+  é bem leve (poucos KB, contra quase 1MB do logo.png anterior).
+
+  Composição: uma folha (sustentabilidade) com uma "veia" central e
+  um pequeno ponto na ponta (representando o dado/IA — o "Brain" do
+  nome), dentro de um selo arredondado em degradê verde.
+  Para trocar as cores, edite os dois <stop> do gradiente abaixo.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#22a15f"/>
+      <stop offset="1" stop-color="#12603a"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="38" height="38" rx="10" fill="url(#g)"/>
+  <g transform="translate(20,21) rotate(-40)">
+    <path d="M -11,0 Q 0,-9 11,0 Q 0,9 -11,0 Z" fill="#ffffff"/>
+    <path d="M -8,0 Q 0,-1.2 8,0" fill="none" stroke="#12603a" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="9.5" cy="0" r="1.9" fill="#5fd3c4"/>
+  </g>
+</svg>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EcoBrain.AI — Serviços</title>
+  <link rel="icon" type="image/png" href="assets/img/logo.png" />
+  <meta name="description"
+    content="Serviços e produtos: cálculo de pegada, plano de ação com tarefas e relatórios confiáveis." />
+
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/base.css" />
+  <link rel="stylesheet" href="assets/css/layout.css" />
+  <link rel="stylesheet" href="assets/css/components.css" />
+  <link rel="stylesheet" href="assets/css/responsive.css" />
+</head>
+
+<body>
+
+  <header class="site-header" role="banner">
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <div class="container nav-wrap">
+      <a class="brand" href="index.html" aria-label="Página inicial">
+        <img src="assets/img/logo.png" alt="" class="logo" width="36" height="36" />
+        <span class="brand-name">EcoBrain.AI</span>
+      </a>
+      <button id="menuToggle" class="menu-toggle" aria-expanded="false" aria-controls="primaryNav">☰</button>
+      <nav id="primaryNav" class="nav" aria-label="Navegação primária">
+        <a href="index.html">Início</a>
+        <a href="sobre.html">Sobre Nós</a>
+        <a href="servicos.html">Serviços</a>
+        <a href="contato.html">Contato</a>
+        <a href="app/app.html" class="badge">Entrar no App</a>
+        <button id="themeToggle" class="btn ghost" aria-pressed="false" aria-label="Alternar tema">🌙</button>
+        <div class="font-controls" aria-label="Controles de fonte">
+          <button id="fontDec" class="btn ghost" aria-label="Diminuir fonte">A-</button>
+          <button id="fontInc" class="btn ghost" aria-label="Aumentar fonte">A+</button>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    <section class="page-hero">
+      <div class="container">
+        <h1>Serviços &amp; Produtos</h1>
+        <p class="lead">Do diagnóstico ao resultado: ferramentas para medir, reduzir e comunicar sua jornada de
+          descarbonização.</p>
+        <p><a class="btn primary" href="app/app.html">Entrar no App agora</a></p>
+      </div>
+    </section>
+
+    <section class="container" aria-labelledby="sec-serv">
+      <h2 id="sec-serv">Portfólio</h2>
+      <div class="grid three cards-grid">
+        <article class="card">
+          <h3>Cálculo de Pegada</h3>
+          <p>Cadastro de máquinas, matriz energética e produção. Estimativa de emissões por escopo e processo.</p>
+          <a class="btn" href="app/app.html">Usar agora</a>
+        </article>
+        <article class="card">
+          <h3>Plano de Tarefas</h3>
+          <p>Geração de tarefas graduais com impacto estimado (tCO₂e), responsáveis e prazos.</p>
+          <a class="btn" href="app/app.html">Ver tarefas</a>
+        </article>
+        <article class="card">
+          <h3>Relatórios</h3>
+          <p>Indicadores e histórico com exportação em CSV para avaliações e auditorias.</p>
+          <a class="btn" href="app/app.html">Abrir relatório</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-grid">
+      <div>
+        <strong>EcoBrain.AI</strong>
+        <p class="muted">Startup Explorer — Projeto acadêmico</p>
+        <small class="muted">© <span id="year"></span> EcoBrain.AI. Todos os direitos reservados.</small>
+      </div>
+      <div>
+        <p><strong>LGPD &amp; Ética</strong><br>
+          Este site é demonstrativo e não armazena dados sensíveis. No ambiente de produção, inserir Política de
+          Privacidade, Termos de Uso e Aviso de Cookies.</p>
+      </div>
+      <div>
+        <p><strong>Acessibilidade</strong><br>
+          Ajuste o tamanho da fonte (A-/A+), ative o modo escuro e navegue por teclado (Tab/Shift+Tab).</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="assets/js/tema.js" defer></script>
+  <script src="assets/js/validar.js" defer></script>
+
+</body>
+
+</html>

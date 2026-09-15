@@ -1,0 +1,77 @@
+/* ============================================================
+   TOKENS.CSS
+   ------------------------------------------------------------
+   "Design tokens" = as variáveis visuais centrais do projeto
+   (cores, espaçamentos, fontes, sombras, bordas).
+
+   Por que isso existe?
+   Antes, cada arquivo CSS (base.css, components.css, header.css...)
+   repetia os mesmos valores de cor em lugares diferentes, então
+   mudar o verde da marca em um lugar não mudava nos outros.
+
+   Agora existe UMA fonte da verdade: se quiser mudar o tom de
+   verde do site inteiro (site + app), muda só aqui.
+
+   Esse arquivo precisa ser importado ANTES dos outros CSS.
+   ============================================================ */
+
+:root {
+  /* ---- Marca: verde (extraído da folha do logo) + branco ---- */
+  --color-primary: #1f7a4d;        /* verde principal (botões, links, destaques) */
+  --color-primary-dark: #145c39;   /* verde escuro (hover, texto sobre fundo claro) */
+  --color-primary-light: #e7f3ec;  /* verde bem claro (fundos de badges/cards) */
+  --color-accent: #2f6b78;         /* azul-petróleo do fundo do logo, usado com moderação */
+
+  /* ---- Neutros ---- */
+  --color-bg: #ffffff;             /* fundo principal da página */
+  --color-bg-alt: #f5f8f6;         /* fundo alternado de seções (leve tom esverdeado) */
+  --color-surface: #ffffff;        /* fundo de cards */
+  --color-border: #e1e8e3;         /* bordas sutis */
+  --color-text: #10201a;           /* texto principal (quase preto, puxado pro verde) */
+  --color-text-muted: #5b6b63;     /* texto secundário */
+  --color-danger: #b3261e;         /* erros / ação destrutiva (botão excluir) */
+
+  /* ---- Tipografia ----
+     Fonte do sistema: carrega instantâneo, sem depender de internet
+     (importante numa apresentação de TCC onde o wi-fi pode falhar). */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, sans-serif;
+
+  /* ---- Espaçamento (escala consistente, em rem) ---- */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  /* ---- Formato ---- */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --shadow-sm: 0 1px 2px rgba(16, 32, 26, 0.06);
+  --shadow-md: 0 8px 24px rgba(16, 32, 26, 0.08);
+  --shadow-lg: 0 20px 45px rgba(16, 32, 26, 0.12);
+
+  --container-w: 1160px;
+  --header-h: 72px;
+}
+
+/* ---- Modo escuro ----
+   Ativado via JS (assets/js/tema.js) adicionando a classe "dark"
+   na tag <html>. Sobrescreve só os tokens de cor. */
+html.dark {
+  --color-primary: #4cd08a;
+  --color-primary-dark: #2fa86b;
+  --color-primary-light: #133c2b;
+  --color-accent: #6fb6c4;
+
+  --color-bg: #0e1512;
+  --color-bg-alt: #131b17;
+  --color-surface: #17211c;
+  --color-border: #253730;
+  --color-text: #eef5f1;
+  --color-text-muted: #9fb3a9;
+}

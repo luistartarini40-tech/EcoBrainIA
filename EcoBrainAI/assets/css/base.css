@@ -1,0 +1,70 @@
+/* ============================================================
+   BASE.CSS
+   ------------------------------------------------------------
+   Reset básico do navegador + estilos de tipografia "crua"
+   (h1, p, a, etc. sem classes). Isso garante que toda página
+   comece do mesmo ponto de partida visual.
+   ============================================================ */
+
+* , *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--color-text);
+  background: var(--color-bg);
+  /* Troca de cor de fundo/texto ao alternar tema não "pisca" feio */
+  transition: background-color .2s ease, color .2s ease;
+}
+
+img { max-width: 100%; display: block; }
+
+h1, h2, h3, h4 { line-height: 1.2; margin: 0 0 var(--space-3); font-weight: 700; }
+h1 { font-size: clamp(2rem, 1.5rem + 2vw, 3rem); letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.5rem, 1.3rem + 1vw, 2.1rem); letter-spacing: -0.01em; }
+h3 { font-size: 1.15rem; }
+
+p { margin: 0 0 var(--space-4); color: var(--color-text); }
+
+a { color: var(--color-primary-dark); text-decoration: none; }
+html.dark a { color: var(--color-primary); }
+a:hover { text-decoration: underline; }
+
+ul { margin: 0; padding-left: 1.2rem; }
+
+/* Texto secundário (datas, legendas, notas de rodapé) */
+.muted { color: var(--color-text-muted); }
+.footnote { font-size: 0.85rem; }
+
+/* Link "pular para o conteúdo" — acessibilidade de teclado.
+   Fica invisível até receber foco (Tab), aí aparece no topo. */
+.skip-link {
+  position: absolute;
+  left: -999px;
+  top: 0;
+  background: var(--color-primary);
+  color: #fff;
+  padding: var(--space-2) var(--space-4);
+  border-radius: 0 0 var(--radius-sm) 0;
+  z-index: 1000;
+}
+.skip-link:focus {
+  left: 0;
+}
+
+/* Estado visível do foco de teclado em qualquer elemento interativo */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--color-accent);
+  outline-offset: 2px;
+}

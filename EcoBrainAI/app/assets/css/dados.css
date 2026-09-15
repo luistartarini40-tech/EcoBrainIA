@@ -1,0 +1,38 @@
+/* ============================================================
+   APP / DADOS.CSS
+   ------------------------------------------------------------
+   Estilos da aba "Dados de Entrada": formulário de consumo,
+   fatores de emissão (editáveis) e os 3 cartões de resultado
+   (Escopo 1, Escopo 2, Total).
+   ============================================================ */
+
+#calcForm { margin-bottom: var(--space-5); }
+
+/* <details>/<summary> nativo do HTML — usado para esconder os
+   fatores de emissão "avançados" até a pessoa querer editá-los */
+.advanced {
+  margin: var(--space-4) 0;
+  padding: var(--space-4);
+  background: var(--color-bg-alt);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+}
+.advanced summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--color-primary-dark);
+}
+html.dark .advanced summary { color: var(--color-primary); }
+.advanced .grid { margin-top: var(--space-4); }
+
+.form-actions { margin-top: var(--space-5); }
+
+.metric.card .label,
+.kpi.card .label {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  margin-bottom: var(--space-1);
+}

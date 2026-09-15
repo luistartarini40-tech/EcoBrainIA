@@ -1,0 +1,62 @@
+/* ============================================================
+   MAIN.JS — Ponto de entrada: liga os eventos e inicializa o app
+   ------------------------------------------------------------
+   Este é o último script carregado (ver a ordem em app.html) —
+   por isso ele pode usar com segurança tudo que os outros
+   arquivos definiram (calc, renderTasks, EB_updateKPIs, etc.).
+   ============================================================ */
+(function () {
+
+  // Botão "Recomendar Tarefas": em vez de gerar tarefas novas, ele
+  // abre os grupos do acordeão mais relevantes para o perfil de
+  // consumo informado — uma heurística simples, não uma IA de verdade
+  // (isso é um candidato natural pra virar IA de verdade no futuro).
+  document.getElementById('recomendar').addEventListener('click', () => {
+    const data = EB_collect(true); // utils.js
+
+    const openGroup = (id) => {
+      const g = document.querySelector(`.group[data-area="${id}"]`);
+      if (!g) return;
+      g.classList.add('open');
+      // A seta (chevron) gira sozinha via CSS a partir da classe
+      // "open" — só precisamos manter o aria-expanded correto pra
+      // quem usa leitor de tela.
+      const btn = g.querySelector('.toggle');
+      if (btn) btn.setAttribute('aria-expanded', 'true');
+    };
+
+    // Regras da recomendação:
+    // - eletricidade responde por mais de 40% do total → abre "Energia"
+    // - há consumo de gás → abre "Processo" (fornos/estufas usam gás)
+    // - há consumo de diesel → abre "Manutenção" (vazamentos, motores)
+    // - "Gestão" é sempre aberta, pois vale para qualquer perfil
+    if (data.calc.ele_kg > data.calc.total_kg * 0.4) openGroup('energia');
+    if (data.calc.gas_kg > 0) openGroup('processo');
+    if (data.calc.diesel_kg > 0) openGroup('manutencao');
+    openGroup('gestao');
+
+    EB_updateKPIs(); // kpis.js
+    // Antes disso só mostrava um alerta e deixava a pessoa na aba
+    // Dados, sem ver nada acontecer — agora já leva pra aba Tarefas,
+    // onde os grupos recomendados aparecem abertos.
+    EB_showTab('tarefas'); // ui.js
+  });
+
+  // Botão "Calcular" (envio do formulário da aba Dados)
+  document.getElementById('calcForm').addEventListener('submit', (e) => {
+    e.preventDefault(); // não recarrega a página
+    calc();          // utils.js
+    EB_updateKPIs(); // kpis.js
+  });
+
+  // Qualquer checkbox de tarefa marcado/desmarcado também atualiza os KPIs
+  // (além de salvar o estado, que já é feito em tasks.js/saveTasksState)
+  document.addEventListener('change', (e) => {
+    if (e.target.matches('#taskAccordion input[type="checkbox"]')) EB_updateKPIs();
+  });
+
+  // ---- Inicialização, executada uma vez ao carregar a página ----
+  renderTasks();   // tasks.js — monta o acordeão de tarefas
+  calc();          // utils.js — calcula com os valores padrão do formulário
+  EB_updateKPIs(); // kpis.js — popula KPIs/progresso/relatório iniciais
+})();
