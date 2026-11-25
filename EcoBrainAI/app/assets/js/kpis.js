@@ -60,7 +60,12 @@ window.EB_updateKPIs = function () {
   document.getElementById('kpiTasks').textContent = prog.overall + '%';
   document.getElementById('progressOverall').style.width = prog.overall + '%';
 
-  const areaNames = { energia: 'Energia', processo: 'Processo', manutencao: 'Manutenção', gestao: 'Gestão' };
+  const areaNames = {
+    energia: EB_tr('Energia', 'Energy'),
+    processo: EB_tr('Processo', 'Process'),
+    manutencao: EB_tr('Manutenção', 'Maintenance'),
+    gestao: EB_tr('Gestão', 'Management'),
+  };
   const list = document.getElementById('progressList');
   list.innerHTML = '';
   Object.keys(areaNames).forEach((area) => {

@@ -4,9 +4,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>EcoBrain.AI — Contato</title>
+  <title data-i18n="contact.title">EcoBrain.AI — Contato</title>
   <link rel="icon" type="image/png" href="assets/img/logo.png" />
-  <meta name="description"
+  <meta name="description" data-i18n-attr="content:contact.meta"
     content="Formulário de contato funcional (validação JS) e mapa com localização." />
 
   <link rel="stylesheet" href="assets/css/tokens.css" />
@@ -21,23 +21,24 @@
 <body>
 
   <header class="site-header" role="banner">
-    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <a class="skip-link" href="#conteudo" data-i18n="skip">Pular para o conteúdo</a>
     <div class="container nav-wrap">
-      <a class="brand" href="index.html" aria-label="Página inicial">
+      <a class="brand" href="index.html" aria-label="Página inicial" data-i18n-attr="aria-label:brand.home">
         <img src="assets/img/logo.png" alt="" class="logo" width="36" height="36" />
         <span class="brand-name">EcoBrain.AI</span>
       </a>
       <button id="menuToggle" class="menu-toggle" aria-expanded="false" aria-controls="primaryNav">☰</button>
-      <nav id="primaryNav" class="nav" aria-label="Navegação primária">
-        <a href="index.html">Início</a>
-        <a href="sobre.html">Sobre Nós</a>
-        <a href="servicos.html">Serviços</a>
-        <a href="contato.html">Contato</a>
-        <a href="app/app.html" class="badge">Entrar no App</a>
-        <button id="themeToggle" class="btn ghost" aria-pressed="false" aria-label="Alternar tema">🌙</button>
-        <div class="font-controls" aria-label="Controles de fonte">
-          <button id="fontDec" class="btn ghost" aria-label="Diminuir fonte">A-</button>
-          <button id="fontInc" class="btn ghost" aria-label="Aumentar fonte">A+</button>
+      <nav id="primaryNav" class="nav" aria-label="Navegação primária" data-i18n-attr="aria-label:nav.label">
+        <a href="index.html" data-i18n="nav.home">Início</a>
+        <a href="sobre.html" data-i18n="nav.about">Sobre Nós</a>
+        <a href="servicos.html" data-i18n="nav.services">Serviços</a>
+        <a href="contato.html" data-i18n="nav.contact">Contato</a>
+        <a href="app/app.html" class="badge" data-i18n="nav.app">Entrar no App</a>
+        <button id="themeToggle" class="btn ghost" aria-pressed="false" aria-label="Alternar tema" data-i18n-attr="aria-label:theme.toggle">🌙</button>
+        <button id="langToggle" class="btn ghost lang-toggle" type="button" aria-label="Switch to English" title="Switch to English" lang="en">EN</button>
+        <div class="font-controls" aria-label="Controles de fonte" data-i18n-attr="aria-label:font.controls">
+          <button id="fontDec" class="btn ghost" aria-label="Diminuir fonte" data-i18n-attr="aria-label:font.dec">A-</button>
+          <button id="fontInc" class="btn ghost" aria-label="Aumentar fonte" data-i18n-attr="aria-label:font.inc">A+</button>
         </div>
       </nav>
     </div>
@@ -46,8 +47,8 @@
   <main id="conteudo">
     <section class="page-hero">
       <div class="container">
-        <h1>Contato</h1>
-        <p class="lead">Fale com a equipe. Para fins acadêmicos, os envios são simulados e salvos localmente
+        <h1 data-i18n="nav.contact">Contato</h1>
+        <p class="lead" data-i18n="contact.lead">Fale com a equipe. Para fins acadêmicos, os envios são simulados e salvos localmente
           (localStorage).</p>
       </div>
     </section>
@@ -55,22 +56,22 @@
     <section class="container grid two contact-grid">
       <div class="card">
         <form id="contatoForm" aria-labelledby="form-title" novalidate>
-          <h2 id="form-title">Envie uma mensagem</h2>
-          <label>Nome
-            <input type="text" name="nome" required aria-required="true" placeholder="Seu nome completo" />
+          <h2 id="form-title" data-i18n="contact.form.h">Envie uma mensagem</h2>
+          <label><span data-i18n="contact.name">Nome</span>
+            <input type="text" name="nome" required aria-required="true" placeholder="Seu nome completo" data-i18n-attr="placeholder:contact.ph.name" />
           </label>
-          <label>E-mail
-            <input type="email" name="email" required aria-required="true" placeholder="seu@email.com" />
+          <label><span data-i18n="contact.email">E-mail</span>
+            <input type="email" name="email" required aria-required="true" placeholder="seu@email.com" data-i18n-attr="placeholder:contact.ph.email" />
           </label>
-          <label>Mensagem
+          <label><span data-i18n="contact.message">Mensagem</span>
             <textarea name="mensagem" rows="5" required aria-required="true"
-              placeholder="Como podemos ajudar?"></textarea>
+              placeholder="Como podemos ajudar?" data-i18n-attr="placeholder:contact.ph.message"></textarea>
           </label>
           <div class="form-actions">
-            <button class="btn primary" type="submit">Enviar</button>
+            <button class="btn primary" type="submit" data-i18n="contact.send">Enviar</button>
             <span id="formFeedback" role="status" aria-live="polite" class="muted"></span>
           </div>
-          <p class="muted footnote">*Dados não são enviados a servidor. Simulação acadêmica com armazenamento local.</p>
+          <p class="muted footnote" data-i18n="contact.note">*Dados não são enviados a servidor. Simulação acadêmica com armazenamento local.</p>
           <div class="socials">
             <a href="#" aria-label="Instagram">Instagram</a> ·
             <a href="#" aria-label="LinkedIn">LinkedIn</a> ·
@@ -79,8 +80,8 @@
         </form>
       </div>
       <div>
-        <div id="map" class="map" role="region" aria-label="Mapa com localização aproximada"></div>
-        <p class="muted footnote">Mapa com localização demonstrativa da escola. Use gestos ou teclado para navegar.</p>
+        <div id="map" class="map" role="region" aria-label="Mapa com localização aproximada" data-i18n-attr="aria-label:contact.map.label"></div>
+        <p class="muted footnote" data-i18n="contact.map.note">Mapa com localização demonstrativa da escola. Use gestos ou teclado para navegar.</p>
       </div>
     </section>
   </main>
@@ -89,17 +90,17 @@
     <div class="container footer-grid">
       <div>
         <strong>EcoBrain.AI</strong>
-        <p class="muted">Startup Explorer — Projeto acadêmico</p>
-        <small class="muted">© <span id="year"></span> EcoBrain.AI. Todos os direitos reservados.</small>
+        <p class="muted" data-i18n="footer.tagline">Startup Explorer — Projeto acadêmico</p>
+        <small class="muted">© <span id="year"></span> EcoBrain.AI. <span data-i18n="footer.rights">Todos os direitos reservados.</span></small>
       </div>
       <div>
-        <p><strong>LGPD &amp; Ética</strong><br>
+        <p data-i18n="footer.lgpd"><strong>LGPD &amp; Ética</strong><br>
           Este site é demonstrativo e não armazena dados sensíveis. No ambiente de produção, inserir Política de
           Privacidade, Termos de Uso e Aviso de Cookies.</p>
       </div>
       <div>
-        <p><strong>Acessibilidade</strong><br>
-          Ajuste o tamanho da fonte (A-/A+), ative o modo escuro e navegue por teclado (Tab/Shift+Tab).</p>
+        <p data-i18n="footer.a11y"><strong>Acessibilidade</strong><br>
+          Ajuste o tamanho da fonte (A-/A+), ative o modo escuro, troque o idioma (EN/PT) e navegue por teclado (Tab/Shift+Tab).</p>
       </div>
     </div>
   </footer>
@@ -113,6 +114,7 @@
     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="assets/js/mapa.js"></script>
 
+  <script src="assets/js/i18n.js" defer></script>
   <script src="assets/js/tema.js" defer></script>
   <script src="assets/js/validar.js" defer></script>
 

@@ -111,3 +111,12 @@ html.dark #formFeedback.ok { color: var(--color-primary); }
 /* ---- Controles de fonte / tema no header ---- */
 #themeToggle { font-size: 1rem; padding: 0.55rem 0.7rem; }
 .font-controls .btn { padding: 0.4rem 0.6rem; font-size: 0.8rem; }
+
+/* Botão de idioma (EN/PT) — no site e no app. Mostra a sigla do
+   idioma para o qual vai trocar. Ver assets/js/i18n.js. */
+.lang-toggle {
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.03em;
+}
+.btn.lang-toggle { padding: 0.45rem 0.6rem; }

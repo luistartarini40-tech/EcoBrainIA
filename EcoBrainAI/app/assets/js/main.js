@@ -55,6 +55,16 @@
     if (e.target.matches('#taskAccordion input[type="checkbox"]')) EB_updateKPIs();
   });
 
+  // Troca de idioma (botão EN/PT — ver ../assets/js/i18n.js): os
+  // textos fixos do HTML o i18n.js já troca sozinho; aqui refazemos
+  // os que o próprio app gera via JavaScript.
+  document.addEventListener('eb:langchange', () => {
+    translateTasks(); // tasks.js — nomes das tarefas e dos grupos
+    calc();           // utils.js — tabela do relatório
+    EB_updateKPIs();  // kpis.js — progresso por área e resumo do plano
+    applyTaskFilters(); // tasks.js — refaz a busca no novo idioma
+  });
+
   // ---- Inicialização, executada uma vez ao carregar a página ----
   renderTasks();   // tasks.js — monta o acordeão de tarefas
   calc();          // utils.js — calcula com os valores padrão do formulário

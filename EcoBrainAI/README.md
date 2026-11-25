@@ -14,6 +14,21 @@ a medir e reduzir suas emissões de gases de efeito estufa.
 2. Acesse o app pelo botão **"Entrar no App"** no menu, ou direto em
    `app/app.html`.
 
+## Idiomas (Português / Inglês)
+
+O botão **EN/PT** no menu (site e app) troca todo o conteúdo entre
+português e inglês. A escolha fica salva no navegador e vale para
+todas as páginas e para o app.
+
+- Os textos em **português** continuam escritos no próprio HTML.
+- As traduções em **inglês** ficam em `assets/js/i18n.js` (dicionário `EN`).
+  Cada texto traduzível tem um atributo `data-i18n="chave"` no HTML.
+- Textos gerados pelo JavaScript usam `EB_tr('português', 'inglês')`.
+- As tarefas do app têm as duas versões em `app/assets/js/tasks.js`.
+
+Para traduzir um texto novo: coloque `data-i18n="minha.chave"` no
+elemento e acrescente `'minha.chave': 'English text'` no dicionário.
+
 ## O que mudou nesta versão
 
 Esta é uma reorganização da versão anterior do projeto — a lógica de cálculo

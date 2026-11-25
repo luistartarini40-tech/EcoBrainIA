@@ -4,9 +4,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>EcoBrain.AI — Sustentabilidade inteligente para a indústria</title>
+  <title data-i18n="home.title">EcoBrain.AI — Sustentabilidade inteligente para a indústria</title>
   <link rel="icon" type="image/png" href="assets/img/logo.png" />
-  <meta name="description"
+  <meta name="description" data-i18n-attr="content:home.meta"
     content="EcoBrain.AI: plataforma que calcula a pegada de carbono de fábricas, recomenda ações de redução e acompanha resultados." />
 
   <!-- Ordem importa: tokens primeiro (variáveis), depois base,
@@ -22,23 +22,24 @@
 <body>
 
   <header class="site-header" role="banner">
-    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <a class="skip-link" href="#conteudo" data-i18n="skip">Pular para o conteúdo</a>
     <div class="container nav-wrap">
-      <a class="brand" href="index.html" aria-label="Página inicial">
+      <a class="brand" href="index.html" aria-label="Página inicial" data-i18n-attr="aria-label:brand.home">
         <img src="assets/img/logo.png" alt="" class="logo" width="36" height="36" />
         <span class="brand-name">EcoBrain.AI</span>
       </a>
       <button id="menuToggle" class="menu-toggle" aria-expanded="false" aria-controls="primaryNav">☰</button>
-      <nav id="primaryNav" class="nav" aria-label="Navegação primária">
-        <a href="index.html">Início</a>
-        <a href="sobre.html">Sobre Nós</a>
-        <a href="servicos.html">Serviços</a>
-        <a href="contato.html">Contato</a>
-        <a href="app/app.html" class="badge">Entrar no App</a>
-        <button id="themeToggle" class="btn ghost" aria-pressed="false" aria-label="Alternar tema">🌙</button>
-        <div class="font-controls" aria-label="Controles de fonte">
-          <button id="fontDec" class="btn ghost" aria-label="Diminuir fonte">A-</button>
-          <button id="fontInc" class="btn ghost" aria-label="Aumentar fonte">A+</button>
+      <nav id="primaryNav" class="nav" aria-label="Navegação primária" data-i18n-attr="aria-label:nav.label">
+        <a href="index.html" data-i18n="nav.home">Início</a>
+        <a href="sobre.html" data-i18n="nav.about">Sobre Nós</a>
+        <a href="servicos.html" data-i18n="nav.services">Serviços</a>
+        <a href="contato.html" data-i18n="nav.contact">Contato</a>
+        <a href="app/app.html" class="badge" data-i18n="nav.app">Entrar no App</a>
+        <button id="themeToggle" class="btn ghost" aria-pressed="false" aria-label="Alternar tema" data-i18n-attr="aria-label:theme.toggle">🌙</button>
+        <button id="langToggle" class="btn ghost lang-toggle" type="button" aria-label="Switch to English" title="Switch to English" lang="en">EN</button>
+        <div class="font-controls" aria-label="Controles de fonte" data-i18n-attr="aria-label:font.controls">
+          <button id="fontDec" class="btn ghost" aria-label="Diminuir fonte" data-i18n-attr="aria-label:font.dec">A-</button>
+          <button id="fontInc" class="btn ghost" aria-label="Aumentar fonte" data-i18n-attr="aria-label:font.inc">A+</button>
         </div>
       </nav>
     </div>
@@ -48,17 +49,17 @@
     <section class="hero" aria-labelledby="hero-title">
       <div class="container hero-grid">
         <div>
-          <span class="tag">Projeto Acadêmico — Startup Explorer</span>
-          <h1 id="hero-title">Sustentabilidade inteligente para a indústria</h1>
-          <p class="lead">
+          <span class="tag" data-i18n="home.tag">Projeto Acadêmico — Startup Explorer</span>
+          <h1 id="hero-title" data-i18n="home.h1">Sustentabilidade inteligente para a indústria</h1>
+          <p class="lead" data-i18n="home.lead">
             A EcoBrain.AI transforma dados de consumo em recomendações práticas: calcule a
             pegada de carbono da sua fábrica, receba um plano de ação e acompanhe a evolução
             com <strong>relatórios confiáveis</strong>.
           </p>
           <div class="actions">
-            <a class="btn primary" href="app/app.html">Entrar no App</a>
-            <a class="btn" href="servicos.html">Conheça os serviços</a>
-            <a class="btn" href="sobre.html">Sobre o projeto</a>
+            <a class="btn primary" href="app/app.html" data-i18n="nav.app">Entrar no App</a>
+            <a class="btn" href="servicos.html" data-i18n="home.btn.services">Conheça os serviços</a>
+            <a class="btn" href="sobre.html" data-i18n="home.btn.about">Sobre o projeto</a>
           </div>
         </div>
 
@@ -70,9 +71,9 @@
             <div class="mock-dots"><span></span><span></span><span></span></div>
           </div>
           <div class="mock-kpis">
-            <div class="mock-kpi"><b>4,8 t</b><span>CO₂e / mês</span></div>
-            <div class="mock-kpi"><b>0,48</b><span>kg / unid.</span></div>
-            <div class="mock-kpi"><b>62%</b><span>Plano concluído</span></div>
+            <div class="mock-kpi"><b data-i18n="home.mock.kpi1">4,8 t</b><span data-i18n="home.mock.kpi1.label">CO₂e / mês</span></div>
+            <div class="mock-kpi"><b data-i18n="home.mock.kpi2">0,48</b><span data-i18n="home.mock.kpi2.label">kg / unid.</span></div>
+            <div class="mock-kpi"><b>62%</b><span data-i18n="home.mock.kpi3.label">Plano concluído</span></div>
           </div>
           <div class="mock-bars">
             <div class="mock-bar-track"><div class="mock-bar-fill" style="width:78%"></div></div>
@@ -85,21 +86,21 @@
 
     <section class="features" aria-labelledby="sec-problema">
       <div class="container">
-        <h2 id="sec-problema">O Problema</h2>
+        <h2 id="sec-problema" data-i18n="home.problem">O Problema</h2>
         <div class="grid three">
           <article class="card">
-            <h3>Emissões industriais</h3>
-            <p>A indústria responde por parte relevante das emissões de CO₂. Falta continuidade e
+            <h3 data-i18n="home.problem1.h">Emissões industriais</h3>
+            <p data-i18n="home.problem1.p">A indústria responde por parte relevante das emissões de CO₂. Falta continuidade e
               padronização no monitoramento.</p>
           </article>
           <article class="card">
-            <h3>Pressão ESG</h3>
-            <p>Clientes, investidores e governo exigem comprovação de resultados com dados
+            <h3 data-i18n="home.problem2.h">Pressão ESG</h3>
+            <p data-i18n="home.problem2.p">Clientes, investidores e governo exigem comprovação de resultados com dados
               verificáveis.</p>
           </article>
           <article class="card">
-            <h3>Soluções caras</h3>
-            <p>Consultorias são pontuais e onerosas. Falta uma ferramenta digital e contínua.</p>
+            <h3 data-i18n="home.problem3.h">Soluções caras</h3>
+            <p data-i18n="home.problem3.p">Consultorias são pontuais e onerosas. Falta uma ferramenta digital e contínua.</p>
           </article>
         </div>
       </div>
@@ -107,20 +108,20 @@
 
     <section class="features alt" aria-labelledby="sec-solucao">
       <div class="container">
-        <h2 id="sec-solucao">Nossa Solução</h2>
+        <h2 id="sec-solucao" data-i18n="home.solution">Nossa Solução</h2>
         <div class="grid three">
           <article class="card">
-            <h3>Cálculo automático</h3>
-            <p>Insira dados de máquinas, energia e produção. O sistema estima a pegada por
+            <h3 data-i18n="home.solution1.h">Cálculo automático</h3>
+            <p data-i18n="home.solution1.p">Insira dados de máquinas, energia e produção. O sistema estima a pegada por
               fonte/processo.</p>
           </article>
           <article class="card">
-            <h3>Tarefas personalizadas</h3>
-            <p>Plano de ação com impacto estimado (tCO₂e), prazos e responsáveis.</p>
+            <h3 data-i18n="home.solution2.h">Tarefas personalizadas</h3>
+            <p data-i18n="home.solution2.p">Plano de ação com impacto estimado (tCO₂e), prazos e responsáveis.</p>
           </article>
           <article class="card">
-            <h3>Relatórios confiáveis</h3>
-            <p>Indicadores e histórico com exportação em CSV para avaliações.</p>
+            <h3 data-i18n="home.solution3.h">Relatórios confiáveis</h3>
+            <p data-i18n="home.solution3.p">Indicadores e histórico com exportação em CSV para avaliações.</p>
           </article>
         </div>
       </div>
@@ -128,14 +129,14 @@
 
     <section class="impact" aria-labelledby="sec-impacto">
       <div class="container">
-        <h2 id="sec-impacto">Impacto Esperado</h2>
+        <h2 id="sec-impacto" data-i18n="home.impact">Impacto Esperado</h2>
         <div class="grid four">
-          <div class="metric"><strong>−15% a −30%</strong><span>CO₂ em 12–24 meses*</span></div>
-          <div class="metric"><strong>−10% a −20%</strong><span>Economia de energia*</span></div>
-          <div class="metric"><strong>100%</strong><span>Relatórios confiáveis</span></div>
-          <div class="metric"><strong>6–12 meses</strong><span>Payback estimado*</span></div>
+          <div class="metric"><strong data-i18n="home.impact1.v">−15% a −30%</strong><span data-i18n="home.impact1.l">CO₂ em 12–24 meses*</span></div>
+          <div class="metric"><strong data-i18n="home.impact2.v">−10% a −20%</strong><span data-i18n="home.impact2.l">Economia de energia*</span></div>
+          <div class="metric"><strong>100%</strong><span data-i18n="home.impact3.l">Relatórios confiáveis</span></div>
+          <div class="metric"><strong data-i18n="home.impact4.v">6–12 meses</strong><span data-i18n="home.impact4.l">Payback estimado*</span></div>
         </div>
-        <p class="muted footnote">*Estimativas indicativas; substituir por dados do piloto/regulamento quando
+        <p class="muted footnote" data-i18n="home.impact.note">*Estimativas indicativas; substituir por dados do piloto/regulamento quando
           disponíveis.</p>
       </div>
     </section>
@@ -145,21 +146,22 @@
     <div class="container footer-grid">
       <div>
         <strong>EcoBrain.AI</strong>
-        <p class="muted">Startup Explorer — Projeto acadêmico</p>
-        <small class="muted">© <span id="year"></span> EcoBrain.AI. Todos os direitos reservados.</small>
+        <p class="muted" data-i18n="footer.tagline">Startup Explorer — Projeto acadêmico</p>
+        <small class="muted">© <span id="year"></span> EcoBrain.AI. <span data-i18n="footer.rights">Todos os direitos reservados.</span></small>
       </div>
       <div>
-        <p><strong>LGPD &amp; Ética</strong><br>
+        <p data-i18n="footer.lgpd"><strong>LGPD &amp; Ética</strong><br>
           Este site é demonstrativo e não armazena dados sensíveis. No ambiente de produção, inserir Política de
           Privacidade, Termos de Uso e Aviso de Cookies.</p>
       </div>
       <div>
-        <p><strong>Acessibilidade</strong><br>
-          Ajuste o tamanho da fonte (A-/A+), ative o modo escuro e navegue por teclado (Tab/Shift+Tab).</p>
+        <p data-i18n="footer.a11y"><strong>Acessibilidade</strong><br>
+          Ajuste o tamanho da fonte (A-/A+), ative o modo escuro, troque o idioma (EN/PT) e navegue por teclado (Tab/Shift+Tab).</p>
       </div>
     </div>
   </footer>
 
+  <script src="assets/js/i18n.js" defer></script>
   <script src="assets/js/tema.js" defer></script>
   <script src="assets/js/validar.js" defer></script>
 

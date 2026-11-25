@@ -4,9 +4,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>EcoBrain.AI — App (Protótipo)</title>
+  <title data-i18n="app.title">EcoBrain.AI — App (Protótipo)</title>
   <link rel="icon" type="image/png" href="../assets/img/logo.png" />
-  <meta name="description"
+  <meta name="description" data-i18n-attr="content:app.meta"
     content="Protótipo: cálculo de CO₂e, painel interativo, checklist de tarefas com progresso e relatório exportável." />
 
   <!-- Reaproveita o design system do site institucional (cores,
@@ -30,10 +30,10 @@
     <div class="container nav-wrap">
       <!-- A própria logo já leva de volta ao site — por isso não há
            mais um botão "← Site" separado (era redundante). -->
-      <a class="brand" href="../index.html" aria-label="Voltar ao site institucional">
+      <a class="brand" href="../index.html" aria-label="Voltar ao site institucional" data-i18n-attr="aria-label:app.brand">
         <img src="../assets/img/logo.png" alt="" class="logo" width="32" height="32" />
         <span class="brand-name">EcoBrain.AI</span>
-        <span class="brand-tag">Protótipo</span>
+        <span class="brand-tag" data-i18n="app.prototype">Protótipo</span>
       </a>
 
       <!-- Botão "☰": só aparece em telas pequenas (ver responsive.css
@@ -42,38 +42,39 @@
            em linha no topo e vira um menu escondido por padrão, igual
            ao menu do site institucional (ui.js liga o clique). -->
       <button id="tabMenuToggle" type="button" class="menu-toggle" aria-expanded="false"
-        aria-controls="appSidebar" aria-label="Abrir menu de abas">☰</button>
+        aria-controls="appSidebar" aria-label="Abrir menu de abas" data-i18n-attr="aria-label:app.tabmenu">☰</button>
 
       <!-- Barra de ações do projeto: agrupada em 3 blocos (ver
            comentário em app-shell.css) — 1) projeto atual,
            2) ações do projeto, 3) preferências. -->
-      <nav class="app-toolbar" aria-label="Ações do projeto">
+      <nav class="app-toolbar" aria-label="Ações do projeto" data-i18n-attr="aria-label:app.toolbar">
         <div class="project-switch">
-          <select id="projectsList" class="select" aria-label="Projetos salvos neste navegador" disabled>
+          <select id="projectsList" class="select" aria-label="Projetos salvos neste navegador" data-i18n-attr="aria-label:app.projects" disabled>
             <option value="" selected>Nenhum projeto salvo</option>
           </select>
           <button id="deleteProject" class="icon-btn danger" aria-label="Excluir projeto selecionado"
-            title="Excluir projeto selecionado" disabled>🗑️</button>
+            title="Excluir projeto selecionado" data-i18n-attr="aria-label:app.delete, title:app.delete" disabled>🗑️</button>
         </div>
 
         <div class="project-actions">
-          <button id="newProject" class="btn ghost">Novo</button>
-          <button id="saveProject" class="btn primary">Salvar</button>
+          <button id="newProject" class="btn ghost" data-i18n="app.new">Novo</button>
+          <button id="saveProject" class="btn primary" data-i18n="app.save">Salvar</button>
         </div>
 
         <span class="toolbar-divider" aria-hidden="true"></span>
 
-        <button id="themeToggle" class="icon-btn" aria-pressed="false" aria-label="Alternar tema">🌙</button>
+        <button id="themeToggle" class="icon-btn" aria-pressed="false" aria-label="Alternar tema" data-i18n-attr="aria-label:theme.toggle">🌙</button>
+        <button id="langToggle" class="icon-btn lang-toggle" type="button" aria-label="Switch to English" title="Switch to English" lang="en">EN</button>
       </nav>
     </div>
   </header>
 
   <main class="container app" id="conteudo">
-    <aside class="sidebar" id="appSidebar" aria-label="Navegação de páginas">
+    <aside class="sidebar" id="appSidebar" aria-label="Navegação de páginas" data-i18n-attr="aria-label:app.sidebar">
       <button class="tab-btn active" data-tab="dashboard">📊 Dashboard</button>
-      <button class="tab-btn" data-tab="dados">🧾 Dados</button>
-      <button class="tab-btn" data-tab="tarefas">✅ Tarefas</button>
-      <button class="tab-btn" data-tab="relatorio">📑 Relatório</button>
+      <button class="tab-btn" data-tab="dados" data-i18n="app.tab.data">🧾 Dados</button>
+      <button class="tab-btn" data-tab="tarefas" data-i18n="app.tab.tasks">✅ Tarefas</button>
+      <button class="tab-btn" data-tab="relatorio" data-i18n="app.tab.report">📑 Relatório</button>
     </aside>
 
     <section class="content">
@@ -82,28 +83,28 @@
       <section id="tab-dashboard" class="tab active" aria-labelledby="h-dashboard">
         <h1 id="h-dashboard">Dashboard</h1>
         <div class="grid three">
-          <div class="card kpi"><span class="label">CO₂e total (mês)</span><strong id="kpiTotal">0 t</strong></div>
-          <div class="card kpi"><span class="label">Intensidade (kg/unid.)</span><strong id="kpiIntensity">0</strong></div>
-          <div class="card kpi"><span class="label">Tarefas concluídas</span><strong id="kpiTasks">0%</strong></div>
+          <div class="card kpi"><span class="label" data-i18n="app.kpi.total">CO₂e total (mês)</span><strong id="kpiTotal">0 t</strong></div>
+          <div class="card kpi"><span class="label" data-i18n="app.kpi.intensity">Intensidade (kg/unid.)</span><strong id="kpiIntensity">0</strong></div>
+          <div class="card kpi"><span class="label" data-i18n="app.kpi.tasks">Tarefas concluídas</span><strong id="kpiTasks">0%</strong></div>
         </div>
         <div class="grid two">
           <div class="card">
-            <h2>Fontes de Emissão</h2>
+            <h2 data-i18n="app.sources">Fontes de Emissão</h2>
             <div class="bars">
-              <div class="bar"><span>Eletricidade</span>
+              <div class="bar"><span data-i18n="app.electricity">Eletricidade</span>
                 <div class="bar-track"><div class="bar-fill" id="barEle"></div></div>
               </div>
-              <div class="bar"><span>Gás Natural</span>
+              <div class="bar"><span data-i18n="app.gas">Gás Natural</span>
                 <div class="bar-track"><div class="bar-fill" id="barGas"></div></div>
               </div>
               <div class="bar"><span>Diesel</span>
                 <div class="bar-track"><div class="bar-fill" id="barDiesel"></div></div>
               </div>
             </div>
-            <p class="muted footnote">Participação relativa de cada fonte no total de emissões.</p>
+            <p class="muted footnote" data-i18n="app.sources.note">Participação relativa de cada fonte no total de emissões.</p>
           </div>
           <div class="card">
-            <h2>Progresso do Plano</h2>
+            <h2 data-i18n="app.progress">Progresso do Plano</h2>
             <div class="progress"><div id="progressOverall" class="progress-fill" style="width:0%"></div></div>
             <ul class="progress-list" id="progressList"></ul>
           </div>
@@ -112,47 +113,47 @@
 
       <!-- ===== ABA: DADOS DE ENTRADA ===== -->
       <section id="tab-dados" class="tab" aria-labelledby="h-dados">
-        <h1 id="h-dados">Dados de Entrada</h1>
+        <h1 id="h-dados" data-i18n="app.data.h">Dados de Entrada</h1>
         <form id="calcForm" class="card">
           <div class="grid two">
-            <label>Nome do projeto
-              <input type="text" id="projectName" placeholder="Ex.: EcoBrain – Fábrica Alpha 2025" required />
+            <label><span data-i18n="app.data.name">Nome do projeto</span>
+              <input type="text" id="projectName" placeholder="Ex.: EcoBrain – Fábrica Alpha 2025" data-i18n-attr="placeholder:app.data.name.ph" required />
             </label>
-            <label>Produção (unidades/mês)
+            <label><span data-i18n="app.data.production">Produção (unidades/mês)</span>
               <input type="number" id="production" min="0" step="1" value="10000" />
             </label>
           </div>
           <div class="grid three">
-            <label>Eletricidade (kWh)<input type="number" id="electricity" min="0" step="0.01" value="50000" /></label>
-            <label>Gás natural (m³)<input type="number" id="gas" min="0" step="0.01" value="10000" /></label>
+            <label><span data-i18n="app.data.electricity">Eletricidade (kWh)</span><input type="number" id="electricity" min="0" step="0.01" value="50000" /></label>
+            <label><span data-i18n="app.data.gas">Gás natural (m³)</span><input type="number" id="gas" min="0" step="0.01" value="10000" /></label>
             <label>Diesel (L)<input type="number" id="diesel" min="0" step="0.01" value="2000" /></label>
           </div>
           <details class="advanced">
-            <summary>Fatores de emissão (editar)</summary>
+            <summary data-i18n="app.data.factors">Fatores de emissão (editar)</summary>
             <div class="grid three">
-              <label>Eletricidade — kgCO₂e/kWh<input type="number" id="fe_electricity" step="0.0001" value="0.085" /></label>
-              <label>Gás natural — kgCO₂e/m³<input type="number" id="fe_gas" step="0.0001" value="1.9" /></label>
+              <label><span data-i18n="app.data.fe.electricity">Eletricidade — kgCO₂e/kWh</span><input type="number" id="fe_electricity" step="0.0001" value="0.085" /></label>
+              <label><span data-i18n="app.data.fe.gas">Gás natural — kgCO₂e/m³</span><input type="number" id="fe_gas" step="0.0001" value="1.9" /></label>
               <label>Diesel — kgCO₂e/L<input type="number" id="fe_diesel" step="0.0001" value="2.68" /></label>
             </div>
-            <p class="muted footnote">Valores ilustrativos. Substitua pelos fatores oficiais (ex.: GHG Protocol, MCTI/SEEG) antes de usar com um cliente real.</p>
+            <p class="muted footnote" data-i18n="app.data.factors.note">Valores ilustrativos. Substitua pelos fatores oficiais (ex.: GHG Protocol, MCTI/SEEG) antes de usar com um cliente real.</p>
           </details>
           <div class="form-actions">
-            <button type="submit" class="btn primary">Calcular</button>
-            <button type="button" id="recomendar" class="btn">Recomendar Tarefas</button>
+            <button type="submit" class="btn primary" data-i18n="app.data.calc">Calcular</button>
+            <button type="button" id="recomendar" class="btn" data-i18n="app.data.recommend">Recomendar Tarefas</button>
           </div>
         </form>
 
         <section class="grid three">
-          <div class="card metric"><span class="label">Escopo 1 (combustíveis)</span><strong id="scope1">0 t</strong></div>
-          <div class="card metric"><span class="label">Escopo 2 (eletricidade)</span><strong id="scope2">0 t</strong></div>
-          <div class="card metric"><span class="label">CO₂e total (kg)</span><strong id="totalKg">0</strong></div>
+          <div class="card metric"><span class="label" data-i18n="app.scope1">Escopo 1 (combustíveis)</span><strong id="scope1">0 t</strong></div>
+          <div class="card metric"><span class="label" data-i18n="app.scope2">Escopo 2 (eletricidade)</span><strong id="scope2">0 t</strong></div>
+          <div class="card metric"><span class="label" data-i18n="app.totalkg">CO₂e total (kg)</span><strong id="totalKg">0</strong></div>
         </section>
       </section>
 
       <!-- ===== ABA: TAREFAS ===== -->
       <section id="tab-tarefas" class="tab" aria-labelledby="h-tarefas">
-        <h1 id="h-tarefas">Tarefas de Redução</h1>
-        <p class="muted intro">
+        <h1 id="h-tarefas" data-i18n="app.tasks.h">Tarefas de Redução</h1>
+        <p class="muted intro" data-i18n="app.tasks.intro">
           Marque cada tarefa conforme sua fábrica for aplicando — o progresso aparece no
           Dashboard. Prefere não decidir sozinho por onde começar? Na aba
           <strong>Dados</strong>, o botão "Recomendar Tarefas" abre automaticamente os grupos
@@ -161,35 +162,35 @@
 
         <div class="card filter">
           <label class="filter-field">
-            <span>Buscar</span>
-            <input type="text" id="taskSearch" placeholder="Ex.: iluminação, vazamento..." />
+            <span data-i18n="app.tasks.search">Buscar</span>
+            <input type="text" id="taskSearch" placeholder="Ex.: iluminação, vazamento..." data-i18n-attr="placeholder:app.tasks.search.ph" />
           </label>
           <label class="filter-field">
-            <span>Área</span>
+            <span data-i18n="app.tasks.area">Área</span>
             <select id="taskArea">
-              <option value="">Todas</option>
-              <option value="energia">Energia</option>
-              <option value="processo">Processo</option>
-              <option value="manutencao">Manutenção</option>
-              <option value="gestao">Gestão</option>
+              <option value="" data-i18n="app.tasks.all.f">Todas</option>
+              <option value="energia" data-i18n="app.area.energia">Energia</option>
+              <option value="processo" data-i18n="app.area.processo">Processo</option>
+              <option value="manutencao" data-i18n="app.area.manutencao">Manutenção</option>
+              <option value="gestao" data-i18n="app.area.gestao">Gestão</option>
             </select>
           </label>
           <label class="filter-field">
-            <span>Custo</span>
+            <span data-i18n="app.tasks.cost">Custo</span>
             <select id="taskLevel">
-              <option value="">Todos</option>
-              <option value="baixo">Baixo</option>
-              <option value="medio">Médio</option>
-              <option value="alto">Alto</option>
+              <option value="" data-i18n="app.tasks.all.m">Todos</option>
+              <option value="baixo" data-i18n="app.cost.baixo">Baixo</option>
+              <option value="medio" data-i18n="app.cost.medio">Médio</option>
+              <option value="alto" data-i18n="app.cost.alto">Alto</option>
             </select>
           </label>
-          <button id="clearDone" class="btn ghost">Limpar concluídas</button>
+          <button id="clearDone" class="btn ghost" data-i18n="app.tasks.clear">Limpar concluídas</button>
         </div>
 
         <!-- Some quando pelo menos uma tarefa está visível; JS
              (tasks.js) mostra este aviso no lugar quando o filtro
              não encontra nada, pra não parecer que o app travou. -->
-        <p id="taskEmptyState" class="muted empty-state" hidden>
+        <p id="taskEmptyState" class="muted empty-state" data-i18n="app.tasks.empty" hidden>
           Nenhuma tarefa encontrada com esses filtros. Tente limpar a busca ou trocar a área/custo.
         </p>
         <div class="accordion" id="taskAccordion"></div>
@@ -197,17 +198,17 @@
 
       <!-- ===== ABA: RELATÓRIO ===== -->
       <section id="tab-relatorio" class="tab" aria-labelledby="h-relatorio">
-        <h1 id="h-relatorio">Relatório</h1>
+        <h1 id="h-relatorio" data-i18n="app.report.h">Relatório</h1>
 
         <div class="report-actions">
-          <button id="exportCsv" class="btn">⬇️ Exportar CSV</button>
-          <button id="exportPdf" class="btn">🖨️ Exportar / Imprimir PDF</button>
+          <button id="exportCsv" class="btn" data-i18n="app.report.csv">⬇️ Exportar CSV</button>
+          <button id="exportPdf" class="btn" data-i18n="app.report.pdf">🖨️ Exportar / Imprimir PDF</button>
         </div>
 
         <div class="card">
           <table class="report">
             <thead>
-              <tr><th>Item</th><th>Quantidade</th><th>Fator</th><th>CO₂e (kg)</th></tr>
+              <tr><th>Item</th><th data-i18n="app.report.quantity">Quantidade</th><th data-i18n="app.report.factor">Fator</th><th>CO₂e (kg)</th></tr>
             </thead>
             <tbody id="reportBody"></tbody>
             <tfoot>
@@ -216,7 +217,7 @@
           </table>
         </div>
         <div class="card">
-          <h2>Resumo do Plano</h2>
+          <h2 data-i18n="app.report.summary">Resumo do Plano</h2>
           <ul id="reportTasks"></ul>
         </div>
       </section>
@@ -227,6 +228,8 @@
   <!-- Ordem importa: cada arquivo usa funções/variáveis definidas
        no anterior (ver comentário no topo de cada JS). main.js
        vem por último porque é ele quem "liga tudo" na inicialização. -->
+  <!-- i18n.js (idiomas) é do site e vem primeiro: os outros usam EB_tr() -->
+  <script src="../assets/js/i18n.js" defer></script>
   <script src="assets/js/utils.js" defer></script>
   <script src="assets/js/storage.js" defer></script>
   <script src="assets/js/export.js" defer></script>

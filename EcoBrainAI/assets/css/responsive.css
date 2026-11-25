@@ -12,6 +12,22 @@
   .footer-grid { grid-template-columns: 1fr 1fr; }
 }
 
+/* Telas médias (entre celular e desktop): com o botão de idioma
+   (EN/PT) o menu ficou mais largo — aqui os espaços entre os itens
+   diminuem e os links não quebram linha (ex.: "Sobre Nós"). */
+@media (min-width: 721px) and (max-width: 1024px) {
+  .nav { gap: var(--space-3); }
+  .nav a { white-space: nowrap; }
+  .brand { white-space: nowrap; }
+}
+@media (min-width: 721px) and (max-width: 800px) {
+  .nav-wrap { gap: var(--space-2); }
+  .nav { gap: var(--space-2); }
+  .nav a:not(.badge) { font-size: 0.9rem; }
+  /* Nessa faixa não cabe tudo: fica só o logo (o nome volta acima de 800px) */
+  .site-header .brand-name { display: none; }
+}
+
 /* Celular */
 @media (max-width: 720px) {
   :root { --header-h: 64px; }
@@ -44,6 +60,7 @@
   .nav a:not(.badge) { padding: var(--space-2) var(--space-1); }
   .nav .badge { justify-content: center; }
   .font-controls { justify-content: flex-start; padding: var(--space-2) var(--space-1) 0; }
+  .nav .lang-toggle { align-self: flex-start; }
 
   .grid.two, .grid.three, .grid.four { grid-template-columns: 1fr; }
   .footer-grid { grid-template-columns: 1fr; gap: var(--space-5); }

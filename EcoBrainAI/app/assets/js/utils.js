@@ -78,8 +78,9 @@ function calc() {
 
   // ---- Atualiza a tabela do relatório (aba "Relatório") ----
   const rows = [
-    ['Eletricidade (kWh)', electricity, fe_e + ' kg/kWh', ele_kg.toFixed(2)],
-    ['Gás natural (m³)', gas, fe_g + ' kg/m³', gas_kg.toFixed(2)],
+    // EB_tr(pt, en) vem de i18n.js — devolve o texto no idioma atual
+    [EB_tr('Eletricidade (kWh)', 'Electricity (kWh)'), electricity, fe_e + ' kg/kWh', ele_kg.toFixed(2)],
+    [EB_tr('Gás natural (m³)', 'Natural gas (m³)'), gas, fe_g + ' kg/m³', gas_kg.toFixed(2)],
     ['Diesel (L)', diesel, fe_d + ' kg/L', diesel_kg.toFixed(2)],
   ];
   const body = document.getElementById('reportBody');

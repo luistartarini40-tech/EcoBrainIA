@@ -33,10 +33,10 @@
     const names = Object.keys(readStore()).sort();
 
     if (names.length === 0) {
-      listEl.innerHTML = '<option value="" selected>Nenhum projeto salvo</option>';
+      listEl.innerHTML = `<option value="" selected>${EB_tr('Nenhum projeto salvo', 'No saved projects')}</option>`;
       listEl.disabled = true;
     } else {
-      const placeholder = '<option value="">Selecione um projeto…</option>';
+      const placeholder = `<option value="">${EB_tr('Selecione um projeto…', 'Select a project…')}</option>`;
       const options = names.map((n) => `<option value="${n}">${n}</option>`).join('');
       listEl.innerHTML = placeholder + options;
       listEl.disabled = false;
@@ -53,7 +53,7 @@
   function saveCurrent() {
     const name = document.getElementById('projectName').value.trim();
     if (!name) {
-      alert('Informe um nome de projeto.');
+      alert(EB_tr('Informe um nome de projeto.', 'Please enter a project name.'));
       return;
     }
     const data = window.EB_collect(); // pega tudo que está na tela agora (utils.js)
@@ -63,7 +63,7 @@
     loadNames();
     listEl.value = name;
     syncDeleteButton();
-    alert('Projeto salvo localmente.');
+    alert(EB_tr('Projeto salvo localmente.', 'Project saved locally.'));
     window.EB_updateKPIs(); // kpis.js
   }
 
@@ -83,7 +83,7 @@
     delete store[name];
     localStorage.setItem('eb_store', JSON.stringify(store));
     loadNames();
-    alert('Projeto excluído.');
+    alert(EB_tr('Projeto excluído.', 'Project deleted.'));
     window.EB_clear();
     window.EB_updateKPIs();
   }
@@ -102,4 +102,13 @@
   listEl.addEventListener('change', loadSelected);
 
   loadNames(); // popula o <select> assim que a página carrega
+
+  // Ao trocar o idioma (i18n.js), refaz as opções do <select>
+  // mantendo o projeto que estava selecionado.
+  document.addEventListener('eb:langchange', () => {
+    const selected = listEl.value;
+    loadNames();
+    listEl.value = selected;
+    syncDeleteButton();
+  });
 })();

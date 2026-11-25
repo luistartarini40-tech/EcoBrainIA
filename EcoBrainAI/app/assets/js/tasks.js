@@ -13,52 +13,62 @@
    a partir dos dados de cada empresa.
    ============================================================ */
 
+// Cada texto tem a versão em português (pt) e em inglês (en) — o
+// app mostra a do idioma escolhido (ver i18n.js). Para adicionar uma
+// tarefa nova, acrescente um item { pt: '...', en: '...' } no grupo.
 const TASK_GROUPS = [
   {
-    id: 'energia', title: 'Energia', level: 'baixo', items: [
-      'Trocar lâmpadas por LED industrial (IP65)',
-      'Instalar sensores de presença em áreas de baixa ocupação',
-      'Adequar fator de potência (bancos de capacitores)',
-      'Implantar desligamento automático em stand-by',
-      'Treinamento de uso racional de energia',
-      'Meta mensal de redução por célula de produção',
+    id: 'energia', title: { pt: 'Energia', en: 'Energy' }, level: 'baixo', items: [
+      { pt: 'Trocar lâmpadas por LED industrial (IP65)', en: 'Replace lamps with industrial LED fixtures (IP65)' },
+      { pt: 'Instalar sensores de presença em áreas de baixa ocupação', en: 'Install occupancy sensors in low-traffic areas' },
+      { pt: 'Adequar fator de potência (bancos de capacitores)', en: 'Correct the power factor (capacitor banks)' },
+      { pt: 'Implantar desligamento automático em stand-by', en: 'Set up automatic shutdown for equipment on standby' },
+      { pt: 'Treinamento de uso racional de energia', en: 'Training on efficient energy use' },
+      { pt: 'Meta mensal de redução por célula de produção', en: 'Monthly reduction target for each production cell' },
     ],
   },
   {
-    id: 'processo', title: 'Processo', level: 'medio', items: [
-      'Otimização de ciclos térmicos (fornos/estufas)',
-      'Recuperação de calor de exaustão',
-      'Revisão de layout para reduzir transporte interno',
-      'Padronização de set-ups para reduzir perdas',
-      'Reaproveitamento de água de processo (onde aplicável)',
-      'Controle estatístico de processo (CEP)',
+    id: 'processo', title: { pt: 'Processo', en: 'Process' }, level: 'medio', items: [
+      { pt: 'Otimização de ciclos térmicos (fornos/estufas)', en: 'Optimize thermal cycles (furnaces/ovens)' },
+      { pt: 'Recuperação de calor de exaustão', en: 'Recover heat from exhaust' },
+      { pt: 'Revisão de layout para reduzir transporte interno', en: 'Review the plant layout to reduce internal transport' },
+      { pt: 'Padronização de set-ups para reduzir perdas', en: 'Standardize setups to reduce losses' },
+      { pt: 'Reaproveitamento de água de processo (onde aplicável)', en: 'Reuse process water (where applicable)' },
+      { pt: 'Controle estatístico de processo (CEP)', en: 'Statistical process control (SPC)' },
     ],
   },
   {
-    id: 'manutencao', title: 'Manutenção', level: 'baixo', items: [
-      'Plano de manutenção preditiva (vibração/termografia)',
-      'Vedação de vazamentos de ar comprimido',
-      'Lubrificação e alinhamento de motores e bombas',
-      'Limpeza de trocadores e filtros',
-      'Calibração de sensores e medidores críticos',
-      'Checklist semanal de anomalias energéticas',
+    id: 'manutencao', title: { pt: 'Manutenção', en: 'Maintenance' }, level: 'baixo', items: [
+      { pt: 'Plano de manutenção preditiva (vibração/termografia)', en: 'Predictive maintenance plan (vibration/thermography)' },
+      { pt: 'Vedação de vazamentos de ar comprimido', en: 'Seal compressed air leaks' },
+      { pt: 'Lubrificação e alinhamento de motores e bombas', en: 'Lubricate and align motors and pumps' },
+      { pt: 'Limpeza de trocadores e filtros', en: 'Clean heat exchangers and filters' },
+      { pt: 'Calibração de sensores e medidores críticos', en: 'Calibrate critical sensors and meters' },
+      { pt: 'Checklist semanal de anomalias energéticas', en: 'Weekly checklist of energy anomalies' },
     ],
   },
   {
-    id: 'gestao', title: 'Gestão', level: 'alto', items: [
-      'Instalar medidores setoriais (submetering)',
-      'Implementar metas com bonificação por economia',
-      'Contratar energia renovável (PPA/mercado livre)',
-      'Projeto fotovoltaico on-site (viabilidade/ROI)',
-      'Inventário de emissões anual e reporte ESG',
-      'Política interna de compras sustentáveis',
+    id: 'gestao', title: { pt: 'Gestão', en: 'Management' }, level: 'alto', items: [
+      { pt: 'Instalar medidores setoriais (submetering)', en: 'Install meters by sector (submetering)' },
+      { pt: 'Implementar metas com bonificação por economia', en: 'Set targets with bonuses for savings' },
+      { pt: 'Contratar energia renovável (PPA/mercado livre)', en: 'Buy renewable energy (PPA/free energy market)' },
+      { pt: 'Projeto fotovoltaico on-site (viabilidade/ROI)', en: 'On-site solar PV project (feasibility/ROI)' },
+      { pt: 'Inventário de emissões anual e reporte ESG', en: 'Annual emissions inventory and ESG reporting' },
+      { pt: 'Política interna de compras sustentáveis', en: 'Internal sustainable purchasing policy' },
     ],
   },
 ];
 
+// Atalho: escolhe o texto { pt, en } no idioma atual (EB_lang vem de i18n.js)
+const pick = (text) => text[EB_lang()] || text.pt;
+
 // Rótulo e classe CSS (cor) de cada nível de custo — usado no
 // "selinho" (badge) ao lado do nome de cada grupo.
-const LEVEL_LABELS = { baixo: 'Baixo custo', medio: 'Médio custo', alto: 'Alto custo' };
+const LEVEL_LABELS = {
+  baixo: { pt: 'Baixo custo', en: 'Low cost' },
+  medio: { pt: 'Médio custo', en: 'Medium cost' },
+  alto: { pt: 'Alto custo', en: 'High cost' },
+};
 
 /**
  * renderTasks() — monta o HTML do acordeão (um grupo por área,
@@ -78,12 +88,12 @@ function renderTasks() {
     div.innerHTML = `
       <h3>
         <span class="group-title">
-          ${g.title}
-          <span class="level-badge level-${g.level}">${LEVEL_LABELS[g.level]}</span>
+          <span class="group-name">${pick(g.title)}</span>
+          <span class="level-badge level-${g.level}">${pick(LEVEL_LABELS[g.level])}</span>
         </span>
         <span class="group-meta">
           <span class="group-count" data-count-for="${g.id}">0/${g.items.length}</span>
-          <button type="button" class="toggle" aria-expanded="false" aria-label="Abrir grupo ${g.title}">
+          <button type="button" class="toggle" aria-expanded="false" aria-label="${EB_tr('Abrir grupo', 'Open group')} ${pick(g.title)}">
             <span class="chevron" aria-hidden="true">▾</span>
           </button>
         </span>
@@ -91,14 +101,14 @@ function renderTasks() {
       <div class="content"></div>`;
 
     const content = div.querySelector('.content');
-    g.items.forEach((title, idx) => {
+    g.items.forEach((text, idx) => {
       // id previsível (ex.: task_energia_0) usado para salvar/restaurar
       // o estado de cada checkbox entre sessões (ver EB_fill em utils.js)
       const id = `task_${g.id}_${idx}`;
       const item = document.createElement('div');
       item.className = 'task-item';
       item.innerHTML = `<input type="checkbox" id="${id}" />
-          <label for="${id}">${title}</label>`;
+          <label for="${id}">${pick(text)}</label>`;
       content.appendChild(item);
     });
     acc.appendChild(div);
@@ -137,6 +147,26 @@ function updateGroupCounts() {
   });
 }
 window.EB_updateTaskGroupCounts = updateGroupCounts;
+
+/**
+ * translateTasks() — troca o texto das tarefas para o idioma atual
+ * SEM remontar o acordeão (assim as tarefas marcadas e os grupos
+ * abertos continuam como estavam). Chamada por main.js quando o
+ * idioma muda (evento "eb:langchange" disparado por i18n.js).
+ */
+function translateTasks() {
+  TASK_GROUPS.forEach((g) => {
+    const groupEl = document.querySelector(`#taskAccordion .group[data-area="${g.id}"]`);
+    if (!groupEl) return;
+    groupEl.querySelector('.group-name').textContent = pick(g.title);
+    groupEl.querySelector('.level-badge').textContent = pick(LEVEL_LABELS[g.level]);
+    groupEl.querySelector('.toggle').setAttribute('aria-label', `${EB_tr('Abrir grupo', 'Open group')} ${pick(g.title)}`);
+    g.items.forEach((text, idx) => {
+      const label = groupEl.querySelector(`label[for="task_${g.id}_${idx}"]`);
+      if (label) label.textContent = pick(text);
+    });
+  });
+}
 
 /**
  * saveTasksState() — grava o estado atual (todos os campos +

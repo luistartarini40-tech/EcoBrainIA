@@ -6,6 +6,8 @@
    2) Validar e "enviar" (simular envio) o formulário da página
       de Contato — como o projeto não tem servidor, a mensagem
       é apenas guardada no localStorage do navegador.
+   As mensagens de erro/sucesso usam EB_tr() (i18n.js) para
+   aparecer no idioma escolhido (português ou inglês).
    ============================================================ */
 (function () {
 
@@ -31,13 +33,13 @@
     const errors = [];
 
     if (!data.nome || data.nome.trim().length < 2) {
-      errors.push('Nome muito curto.');
+      errors.push(EB_tr('Nome muito curto.', 'Name is too short.'));
     }
     if (!data.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email)) {
-      errors.push('E-mail inválido.');
+      errors.push(EB_tr('E-mail inválido.', 'Invalid email.'));
     }
     if (!data.mensagem || data.mensagem.trim().length < 10) {
-      errors.push('Mensagem muito curta.');
+      errors.push(EB_tr('Mensagem muito curta.', 'Message is too short.'));
     }
 
     if (errors.length) {
@@ -55,7 +57,10 @@
     list.push({ ...data, ts: new Date().toISOString() });
     localStorage.setItem('eb_contatos', JSON.stringify(list));
 
-    feedback.textContent = 'Mensagem registrada localmente! (simulação — sem back-end)';
+    feedback.textContent = EB_tr(
+      'Mensagem registrada localmente! (simulação — sem back-end)',
+      'Message saved locally! (simulation — no back-end)'
+    );
     feedback.classList.remove('error');
     feedback.classList.add('ok');
     form.reset();

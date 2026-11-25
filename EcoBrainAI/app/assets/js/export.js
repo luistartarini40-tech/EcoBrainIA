@@ -26,32 +26,34 @@
   window.EB_exportCSV = function () {
     const data = window.EB_collect(true); // utils.js
 
+    // O CSV sai no idioma escolhido (EB_tr vem de i18n.js)
+    const t = EB_tr;
     const rows = [
-      ['Campo', 'Valor'],
-      ['Projeto', data.projectName],
-      ['Produção (unid/mês)', data.production],
-      ['Eletricidade (kWh)', data.electricity],
-      ['Gás Natural (m3)', data.gas],
+      [t('Campo', 'Field'), t('Valor', 'Value')],
+      [t('Projeto', 'Project'), data.projectName],
+      [t('Produção (unid/mês)', 'Production (units/month)'), data.production],
+      [t('Eletricidade (kWh)', 'Electricity (kWh)'), data.electricity],
+      [t('Gás Natural (m3)', 'Natural Gas (m3)'), data.gas],
       ['Diesel (L)', data.diesel],
-      ['FE Eletricidade (kgCO2e/kWh)', data.fe_electricity],
-      ['FE Gás (kgCO2e/m3)', data.fe_gas],
-      ['FE Diesel (kgCO2e/L)', data.fe_diesel],
-      ['CO2e total (kg)', data.calc.total_kg],
-      ['Escopo 1 (kg)', data.calc.scope1_kg],
-      ['Escopo 2 (kg)', data.calc.scope2_kg],
-      ['Intensidade (kg/unid)', data.calc.intensity],
-      ['Tarefas concluídas (%)', data.tasksProgress.overall + '%'],
+      [t('FE Eletricidade (kgCO2e/kWh)', 'EF Electricity (kgCO2e/kWh)'), data.fe_electricity],
+      [t('FE Gás (kgCO2e/m3)', 'EF Gas (kgCO2e/m3)'), data.fe_gas],
+      [t('FE Diesel (kgCO2e/L)', 'EF Diesel (kgCO2e/L)'), data.fe_diesel],
+      [t('CO2e total (kg)', 'Total CO2e (kg)'), data.calc.total_kg],
+      [t('Escopo 1 (kg)', 'Scope 1 (kg)'), data.calc.scope1_kg],
+      [t('Escopo 2 (kg)', 'Scope 2 (kg)'), data.calc.scope2_kg],
+      [t('Intensidade (kg/unid)', 'Intensity (kg/unit)'), data.calc.intensity],
+      [t('Tarefas concluídas (%)', 'Tasks completed (%)'), data.tasksProgress.overall + '%'],
       ['----', '----'],
-      ['Tarefas', 'Status'],
+      [t('Tarefas', 'Tasks'), 'Status'],
     ];
-    data.tasks.forEach((t) => rows.push([t.title, t.done ? 'Concluída' : 'Pendente']));
+    data.tasks.forEach((task) => rows.push([task.title, task.done ? t('Concluída', 'Done') : t('Pendente', 'Pending')]));
 
     const csv = toCSV(rows);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = (data.projectName || 'ecobrain') + '_relatorio.csv';
+    a.download = (data.projectName || 'ecobrain') + EB_tr('_relatorio.csv', '_report.csv');
     document.body.appendChild(a);
     a.click();
     a.remove();
