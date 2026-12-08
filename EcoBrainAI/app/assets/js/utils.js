@@ -27,7 +27,6 @@
      EB_renderResults()      → redesenha os resultados (ex.: troca de idioma)
      EB_collect()            → dados do projeto para salvar/exportar
      EB_fill(projeto)        → preenche a tela com um projeto salvo
-     EB_clear()              → volta o formulário ao estado inicial
      EB_fmt(n, casas)        → formata número no idioma atual
    ============================================================ */
 
@@ -396,6 +395,7 @@ function renderResults() {
   renderReportTable(v, r);
   updateFactorMeta();
   $('staleNotice').hidden = !(r && EB_state.dirty);
+  if (window.EB_syncNotices) EB_syncNotices(); // demo.js — aviso de exemplo / estado vazio
 }
 window.EB_renderResults = renderResults;
 
@@ -480,17 +480,11 @@ window.EB_fill = function (d) {
     chk.checked = doneById.get(chk.id) || false;
   });
 
+  if (window.EB_setDemo) EB_setDemo(false); // um projeto salvo não é o exemplo
   const ok = !!EB_runCalculation({ focus: true, context: 'open' });
   if (!ok) resetResults();
   EB_updateKPIs();
   return ok;
 };
 
-/** EB_clear() — volta o formulário ao estado inicial e recalcula. */
-window.EB_clear = function () {
-  $('calcForm').reset();
-  $('projectName').value = '';
-  document.querySelectorAll('#taskAccordion input[type="checkbox"]').forEach((c) => (c.checked = false));
-  EB_runCalculation({ focus: false });
-  EB_updateKPIs();
-};
+// EB_clear() / EB_startFresh() (começar do zero) ficam em demo.js

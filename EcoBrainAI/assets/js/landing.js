@@ -39,7 +39,7 @@
       if (menu.classList.contains('is-open') && !menu.contains(e.target) && !menuBtn.contains(e.target)) setMenu(false);
     });
     // Ao voltar para tela grande, garante o menu "normal"
-    window.matchMedia('(min-width: 901px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
+    window.matchMedia('(min-width: 1101px)').addEventListener('change', (e) => { if (e.matches) setMenu(false); });
   }
 
   /* ---------- 2. Cabeçalho ao rolar ---------- */

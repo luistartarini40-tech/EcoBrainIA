@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title data-i18n="lp.title">EcoBrain.AI — Menos desperdício, mais eficiência para a indústria</title>
   <meta name="description" data-i18n-attr="content:lp.meta"
-    content="Plataforma em desenvolvimento para pequenas e médias indústrias monitorarem o consumo de energia e água, identificarem desperdícios, reduzirem custos e acompanharem indicadores ambientais." />
+    content="Teste a calculadora de emissões de CO₂e da EcoBrain.AI: informe eletricidade, combustíveis e produção, veja a estimativa por fonte, receba ações sugeridas e exporte o relatório. Plataforma em desenvolvimento para pequenas e médias indústrias." />
   <meta name="theme-color" content="#ffffff" />
 
   <!-- Compartilhamento em redes sociais / WhatsApp -->
@@ -52,6 +52,7 @@
     <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
     <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><path d="M12 4v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/></symbol>
   </svg>
 
   <a class="skip-link" href="#conteudo" data-i18n="skip">Pular para o conteúdo</a>
@@ -74,7 +75,7 @@
           <li><a href="#beneficios" data-i18n="lp.nav.benefits">Benefícios</a></li>
         </ul>
         <div class="nav__actions">
-          <a class="nav__login" href="app/app.html" data-i18n="lp.nav.login">Entrar</a>
+          <a class="nav__login" href="app/app.html" data-i18n="lp.nav.try">Testar calculadora de emissões</a>
           <a class="btn btn--primary btn--sm" href="#contato" data-demo data-i18n="lp.cta.demo">Solicitar demonstração</a>
           <button id="langToggle" class="lang-toggle" type="button" aria-label="Switch to English" title="Switch to English" lang="en">EN</button>
         </div>
@@ -108,8 +109,8 @@
             <a class="btn btn--ghost btn--lg" href="#solucao" data-i18n="lp.hero.secondary">Conhecer a plataforma</a>
           </div>
           <ul class="hero__points reveal">
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><span data-i18n="lp.hero.p1">Energia, água e custos</span></li>
-            <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><span data-i18n="lp.hero.p2">Indicadores ambientais</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><span data-i18n="lp.hero.p1">Calculadora de emissões pronta para testar</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><span data-i18n="lp.hero.p2">Eletricidade, gás natural e diesel</span></li>
             <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><span data-i18n="lp.hero.p3">Feito para PMEs industriais</span></li>
           </ul>
         </div>
@@ -130,7 +131,7 @@
                   <span class="delta delta--down" data-i18n="lp.dash.energy.d">−9,5% vs. ano anterior</span>
                 </div>
                 <div class="kpi">
-                  <span class="kpi__label"><svg class="icon" aria-hidden="true"><use href="#i-wallet" /></svg><span data-i18n="lp.dash.cost">Custo operacional</span></span>
+                  <span class="kpi__label"><svg class="icon" aria-hidden="true"><use href="#i-wallet" /></svg><span data-i18n="lp.dash.cost">Custo operacional</span><em class="soon" data-i18n="lp.planned">Planejado</em></span>
                   <strong class="kpi__value" data-i18n="lp.dash.cost.v">R$ 148,9 <small>mil</small></strong>
                   <span class="delta delta--down" data-i18n="lp.dash.cost.d">−3,8% vs. mês anterior</span>
                 </div>
@@ -167,7 +168,7 @@
               </div>
             </div>
           </div>
-          <figcaption class="caption" data-i18n="lp.dash.caption">Prévia conceitual do painel. Todos os valores são ilustrativos.</figcaption>
+          <figcaption class="caption" data-i18n="lp.dash.caption">Prévia conceitual do painel — custos operacionais são um recurso planejado. Todos os valores são ilustrativos.</figcaption>
         </figure>
       </div>
     </section>
@@ -183,17 +184,20 @@
           <article class="card reveal">
             <span class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg></span>
             <h3 class="card__title" data-i18n="lp.ben1.h">Identifique desperdícios</h3>
-            <p class="card__text" data-i18n="lp.ben1.p">Visualize padrões de consumo de energia e água e encontre pontos de perda que passam despercebidos no dia a dia.</p>
+            <p class="card__text" data-i18n="lp.ben1.p">Veja quais fontes — eletricidade, gás natural e diesel — mais pesam nas suas emissões. O monitoramento de água está planejado.</p>
+            <p class="status status--live" data-i18n="lp.status.live">Disponível no protótipo</p>
           </article>
           <article class="card reveal">
             <span class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-coins" /></svg></span>
             <h3 class="card__title" data-i18n="lp.ben2.h">Otimize custos operacionais</h3>
-            <p class="card__text" data-i18n="lp.ben2.p">Relacione consumo e despesas para priorizar as ações com maior potencial de economia para o seu negócio.</p>
+            <p class="card__text" data-i18n="lp.ben2.p">A plataforma vai relacionar consumo e despesas para ajudar a priorizar as ações com maior potencial de economia.</p>
+            <p class="status status--planned" data-i18n="lp.status.planned">Planejado</p>
           </article>
           <article class="card reveal">
             <span class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-leaf" /></svg></span>
             <h3 class="card__title" data-i18n="lp.ben3.h">Acompanhe seus indicadores ambientais</h3>
-            <p class="card__text" data-i18n="lp.ben3.p">Estime emissões de carbono e acompanhe a evolução da sua operação com dados organizados em um só lugar.</p>
+            <p class="card__text" data-i18n="lp.ben3.p">Estime as emissões de CO₂e por escopo e por unidade produzida e exporte um relatório em CSV ou PDF.</p>
+            <p class="status status--live" data-i18n="lp.status.live">Disponível no protótipo</p>
           </article>
         </div>
       </div>
@@ -204,28 +208,42 @@
       <div class="container">
         <header class="section__head reveal">
           <p class="eyebrow" data-i18n="lp.nav.how">Como funciona</p>
-          <h2 id="how-title" class="section__title" data-i18n="lp.how.title">Três passos, do dado à decisão.</h2>
+          <h2 id="how-title" class="section__title" data-i18n="lp.how.title">Do consumo ao relatório, em quatro passos.</h2>
+          <p class="section__lead" data-i18n="lp.how.lead">Este é o fluxo que você já pode testar no protótipo da calculadora.</p>
         </header>
-        <ol class="steps">
+        <ol class="steps steps--4">
           <li class="step reveal">
             <span class="step__num">01</span>
             <span class="step__icon"><svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg></span>
-            <h3 class="step__title" data-i18n="lp.how1.h">Registre seus dados</h3>
-            <p class="step__text" data-i18n="lp.how1.p">Informe o consumo de energia, água, combustíveis e a produção da sua unidade.</p>
+            <h3 class="step__title" data-i18n="lp.how1.h">Informe seus dados</h3>
+            <p class="step__text" data-i18n="lp.how1.p">Consumo de eletricidade, gás natural e diesel, e a produção do mês.</p>
           </li>
           <li class="step reveal">
             <span class="step__num">02</span>
-            <span class="step__icon"><svg class="icon" aria-hidden="true"><use href="#i-bulb" /></svg></span>
-            <h3 class="step__title" data-i18n="lp.how2.h">Identifique oportunidades de melhoria</h3>
-            <p class="step__text" data-i18n="lp.how2.p">Compare períodos, encontre variações fora do padrão e veja onde agir primeiro.</p>
+            <span class="step__icon"><svg class="icon" aria-hidden="true"><use href="#i-chart" /></svg></span>
+            <h3 class="step__title" data-i18n="lp.how2.h">Veja a estimativa de emissões</h3>
+            <p class="step__text" data-i18n="lp.how2.p">Total em CO₂e, escopos 1 e 2, participação de cada fonte e intensidade por unidade produzida.</p>
           </li>
           <li class="step reveal">
             <span class="step__num">03</span>
-            <span class="step__icon"><svg class="icon" aria-hidden="true"><use href="#i-chart" /></svg></span>
-            <h3 class="step__title" data-i18n="lp.how3.h">Acompanhe seus resultados</h3>
-            <p class="step__text" data-i18n="lp.how3.p">Monitore indicadores de custo e de impacto ambiental mês a mês.</p>
+            <span class="step__icon"><svg class="icon" aria-hidden="true"><use href="#i-bulb" /></svg></span>
+            <h3 class="step__title" data-i18n="lp.how3.h">Receba ações sugeridas</h3>
+            <p class="step__text" data-i18n="lp.how3.p">Até três ações do checklist, com uma explicação ligada aos seus números.</p>
+          </li>
+          <li class="step reveal">
+            <span class="step__num">04</span>
+            <span class="step__icon"><svg class="icon" aria-hidden="true"><use href="#i-download" /></svg></span>
+            <h3 class="step__title" data-i18n="lp.how4.h">Exporte o relatório</h3>
+            <p class="step__text" data-i18n="lp.how4.p">Baixe em CSV ou salve em PDF para compartilhar com a equipe.</p>
           </li>
         </ol>
+        <div class="how__cta reveal">
+          <a class="btn btn--primary btn--lg" href="app/app.html">
+            <span data-i18n="lp.nav.try">Testar calculadora de emissões</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+          </a>
+          <p class="how__note" data-i18n="lp.how.note">Sem cadastro. Os dados ficam salvos apenas no seu navegador.</p>
+        </div>
       </div>
     </section>
 
@@ -235,7 +253,7 @@
         <header class="section__head section__head--center reveal">
           <p class="eyebrow" data-i18n="lp.nav.solution">Solução</p>
           <h2 id="sol-title" class="section__title" data-i18n="lp.sol.title">Um painel único para consumo, custos e impacto ambiental.</h2>
-          <p class="section__lead" data-i18n="lp.sol.lead">Esta é a proposta da plataforma que estamos desenvolvendo. Os recursos abaixo estão em construção.</p>
+          <p class="section__lead" data-i18n="lp.sol.lead">Esta é a proposta da plataforma. A calculadora de emissões e o plano de ação já podem ser testados; água, custos operacionais, comparativos históricos e alertas de anomalias são recursos planejados.</p>
         </header>
 
         <figure class="platform reveal">
@@ -266,12 +284,12 @@
                   <span class="delta delta--down" data-i18n="lp.app.k1.d">−8,3% vs. jun/2025</span>
                 </div>
                 <div class="kpi kpi--box">
-                  <span class="kpi__label"><svg class="icon"><use href="#i-drop" /></svg><span data-i18n="lp.app.water">Água</span></span>
+                  <span class="kpi__label"><svg class="icon"><use href="#i-drop" /></svg><span data-i18n="lp.app.water">Água</span><em class="soon" data-i18n="lp.planned">Planejado</em></span>
                   <strong class="kpi__value" data-i18n="lp.app.k2.v">1.240 <small>m³</small></strong>
                   <span class="delta delta--down" data-i18n="lp.app.k2.d">−5,1% vs. jun/2025</span>
                 </div>
                 <div class="kpi kpi--box">
-                  <span class="kpi__label"><svg class="icon"><use href="#i-wallet" /></svg><span data-i18n="lp.app.opex">Despesas operacionais</span></span>
+                  <span class="kpi__label"><svg class="icon"><use href="#i-wallet" /></svg><span data-i18n="lp.app.opex">Despesas operacionais</span><em class="soon" data-i18n="lp.planned">Planejado</em></span>
                   <strong class="kpi__value" data-i18n="lp.app.k3.v">R$ 152,3 <small>mil</small></strong>
                   <span class="delta delta--down" data-i18n="lp.app.k3.d">−2,7% vs. jun/2025</span>
                 </div>
@@ -285,7 +303,7 @@
               <div class="app__grid">
                 <div class="panel panel--wide">
                   <div class="panel__head">
-                    <span class="panel__title" data-i18n="lp.app.history">Comparativo histórico · Energia (MWh)</span>
+                    <span class="panel__title"><span data-i18n="lp.app.history">Comparativo histórico · Energia (MWh)</span><em class="soon" data-i18n="lp.planned">Planejado</em></span>
                     <span class="legend">
                       <span class="legend__item"><i class="legend__swatch legend__swatch--prev"></i>2025</span>
                       <span class="legend__item"><i class="legend__swatch legend__swatch--cur"></i>2026</span>
@@ -303,7 +321,7 @@
 
                 <div class="panel">
                   <div class="panel__head">
-                    <span class="panel__title" data-i18n="lp.app.anomalies">Possíveis anomalias</span>
+                    <span class="panel__title"><span data-i18n="lp.app.anomalies">Possíveis anomalias</span><em class="soon" data-i18n="lp.planned">Planejado</em></span>
                     <span class="count">2</span>
                   </div>
                   <ul class="alerts">
@@ -332,17 +350,17 @@
               </div>
             </div>
           </div>
-          <figcaption class="caption" data-i18n="lp.sol.caption">Prévia conceitual da plataforma em desenvolvimento. Dados ilustrativos.</figcaption>
+          <figcaption class="caption" data-i18n="lp.sol.caption">Prévia conceitual da plataforma em desenvolvimento. Itens marcados como planejados ainda não existem. Dados ilustrativos.</figcaption>
         </figure>
 
         <ul class="features">
-          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-bolt" /></svg><span data-i18n="lp.app.electricity.f">Consumo de energia elétrica</span></li>
-          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-drop" /></svg><span data-i18n="lp.app.water.f">Consumo de água</span></li>
-          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-wallet" /></svg><span data-i18n="lp.app.opex">Despesas operacionais</span></li>
-          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-cloud" /></svg><span data-i18n="lp.app.emissions">Emissões de carbono</span></li>
-          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-history" /></svg><span data-i18n="lp.app.history.f">Comparativos históricos</span></li>
-          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-alert" /></svg><span data-i18n="lp.app.anomalies.f">Alertas de possíveis anomalias</span></li>
-          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-clipboard" /></svg><span data-i18n="lp.app.plan.f">Planos de ação ambiental</span></li>
+          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-bolt" /></svg><span data-i18n="lp.app.electricity.f">Consumo de energia elétrica</span><span class="chip-tag chip-tag--live" data-i18n="lp.status.live.short">Disponível</span></li>
+          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-drop" /></svg><span data-i18n="lp.app.water.f">Consumo de água</span><span class="chip-tag" data-i18n="lp.status.planned">Planejado</span></li>
+          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-wallet" /></svg><span data-i18n="lp.app.opex">Despesas operacionais</span><span class="chip-tag" data-i18n="lp.status.planned">Planejado</span></li>
+          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-cloud" /></svg><span data-i18n="lp.app.emissions">Emissões de carbono</span><span class="chip-tag chip-tag--live" data-i18n="lp.status.live.short">Disponível</span></li>
+          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-history" /></svg><span data-i18n="lp.app.history.f">Comparativos históricos</span><span class="chip-tag" data-i18n="lp.status.planned">Planejado</span></li>
+          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-alert" /></svg><span data-i18n="lp.app.anomalies.f">Alertas de possíveis anomalias</span><span class="chip-tag" data-i18n="lp.status.planned">Planejado</span></li>
+          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-clipboard" /></svg><span data-i18n="lp.app.plan.f">Planos de ação ambiental</span><span class="chip-tag chip-tag--live" data-i18n="lp.status.live.short">Disponível</span></li>
         </ul>
       </div>
     </section>
@@ -358,7 +376,7 @@
           <article class="card card--flat reveal">
             <span class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-factory" /></svg></span>
             <h3 class="card__title" data-i18n="lp.aud1.h">Indústrias</h3>
-            <p class="card__text" data-i18n="lp.aud1.p">Pequenas e médias plantas que querem controlar energia, água e custos sem depender de planilhas soltas.</p>
+            <p class="card__text" data-i18n="lp.aud1.p">Pequenas e médias plantas que querem estimar as emissões do consumo de energia e combustíveis sem depender de planilhas soltas. Água e custos estão planejados.</p>
           </article>
           <article class="card card--flat reveal">
             <span class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-gear" /></svg></span>
