@@ -207,7 +207,8 @@ app/
       dados.css         → formulário de consumo e fatores de emissão
       painel.css         → KPIs, barras, progresso, tarefas, tabela de relatório
     js/
-      utils.js           → cálculo de CO₂e + coletar/preencher formulário
+      utils.js           → validação + cálculo de CO₂e + exibição dos resultados
+      demo.js             → exemplo de demonstração × começar com os próprios dados
       storage.js          → salvar/carregar/excluir projetos (localStorage)
       kpis.js              → progresso das tarefas e atualização dos indicadores
       tasks.js              → lista de tarefas de redução (checklist + filtro)
@@ -224,10 +225,43 @@ identidade visual é uma só em todo o projeto.
 
 O app calcula emissões de Escopo 1 (queima direta de gás e diesel) e Escopo
 2 (eletricidade comprada), seguindo a lógica do GHG Protocol — o padrão
-internacional de inventário de emissões. Os **fatores de emissão são
-valores ilustrativos**, editáveis na tela. Antes de usar com dados de uma
-empresa real, troque pelos fatores oficiais (ex.: GHG Protocol Brasil,
-MCTI/SEEG, ou os fatores do fornecedor de energia local).
+internacional de inventário de emissões. Os **fatores de emissão padrão são
+valores ilustrativos**, sem fonte oficial, e aparecem marcados assim no
+formulário, no relatório e no CSV. Antes de usar com dados de uma empresa
+real, troque pelos fatores oficiais (ex.: GHG Protocol Brasil, MCTI/SEEG, ou
+os fatores do fornecedor de energia local) e preencha a **fonte, o ano de
+referência e a região** de cada fator — eles vão para o relatório.
+
+### Regras de validação (iguais para todos os botões)
+
+Calcular, Recomendar Tarefas, Exportar CSV/PDF, Salvar e Abrir projeto
+passam por uma única função (`EB_runCalculation`, em `utils.js`):
+
+- **Consumo** (eletricidade, gás, diesel): obrigatório e ≥ 0. Use 0 quando
+  não houver consumo.
+- **Fatores de emissão**: obrigatórios e ≥ 0. Um fator **0 é respeitado**
+  como 0 (inclusive ao salvar e abrir o projeto).
+- **Produção**: opcional. Vazia ou 0 → o total continua calculado, mas a
+  intensidade aparece como **"Intensidade indisponível"**.
+- **Mês de referência**: opcional (AAAA-MM). Em branco, o relatório mostra
+  "Não informado".
+- Com qualquer campo inválido, nada é calculado, exportado ou salvo: o
+  campo fica destacado com a mensagem do erro, e a seção de fatores se abre
+  sozinha se o problema estiver lá dentro.
+
+### Gráfico "Fontes de Emissão"
+
+Cada barra é **emissões da fonte ÷ emissões totais**, com o valor em
+kg CO₂e e o percentual escritos ao lado. Com o exemplo de demonstração, o
+gás natural responde por 19.000 de 28.610 kg CO₂e, ou seja, 66,4%.
+
+### Ações sugeridas
+
+"Recomendar Tarefas" abre os grupos do checklist pelas regras de sempre
+(eletricidade > 40% do total → Energia; gás → Processo; diesel →
+Manutenção; Gestão sempre) e destaca até três ações, começando pela fonte
+com maior participação, com uma explicação baseada nos números. O app não
+estima economia.
 
 ## Limitações conhecidas (é um protótipo acadêmico)
 
