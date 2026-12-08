@@ -15,7 +15,7 @@
   <meta property="og:site_name" content="EcoBrain.AI" />
   <meta property="og:title" content="EcoBrain.AI — Menos desperdício. Mais eficiência." />
   <meta property="og:description"
-    content="Transforme dados de consumo em decisões inteligentes para reduzir custos e construir uma operação mais sustentável." />
+    content="Estime as emissões mensais da sua indústria e veja por onde começar a reduzir. Teste a calculadora de emissões, sem cadastro." />
   <meta property="og:image" content="assets/img/logo.png" />
 
   <link rel="icon" type="image/png" href="assets/img/logo-96.png" />
@@ -75,8 +75,10 @@
           <li><a href="#beneficios" data-i18n="lp.nav.benefits">Benefícios</a></li>
         </ul>
         <div class="nav__actions">
-          <a class="nav__login" href="app/app.html" data-i18n="lp.nav.try">Testar calculadora de emissões</a>
-          <a class="btn btn--primary btn--sm" href="#contato" data-demo data-i18n="lp.cta.demo">Solicitar demonstração</a>
+          <!-- "Conversar sobre um piloto" só aparece quando existe um canal
+               de contato configurado (ver CONTACT em assets/js/landing.js) -->
+          <a class="nav__login needs-channel" href="#contato" data-pilot data-i18n="lp.pilot">Conversar sobre um piloto</a>
+          <a class="btn btn--primary btn--sm" href="app/app.html" data-i18n="lp.nav.try">Testar calculadora de emissões</a>
           <button id="langToggle" class="lang-toggle" type="button" aria-label="Switch to English" title="Switch to English" lang="en">EN</button>
         </div>
       </nav>
@@ -100,13 +102,14 @@
             <span data-i18n="lp.hero.status">Plataforma em desenvolvimento para a indústria brasileira</span>
           </p>
           <h1 id="hero-title" class="hero__title reveal" data-i18n="lp.hero.title">Menos desperdício.<br><span class="accent">Mais eficiência.</span></h1>
-          <p class="hero__lead reveal" data-i18n="lp.hero.lead">Transforme dados de consumo em decisões inteligentes para reduzir custos e construir uma operação mais sustentável.</p>
+          <p class="hero__lead reveal" data-i18n="lp.hero.lead">Estime as emissões mensais da sua indústria e veja por onde começar a reduzir.</p>
           <div class="hero__ctas reveal">
-            <a class="btn btn--primary btn--lg" href="#contato" data-demo>
-              <span data-i18n="lp.cta.demo">Solicitar demonstração</span>
+            <a class="btn btn--primary btn--lg" href="app/app.html">
+              <span data-i18n="lp.nav.try">Testar calculadora de emissões</span>
               <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
             </a>
-            <a class="btn btn--ghost btn--lg" href="#solucao" data-i18n="lp.hero.secondary">Conhecer a plataforma</a>
+            <a class="btn btn--ghost btn--lg needs-channel" href="#contato" data-pilot data-i18n="lp.pilot">Conversar sobre um piloto</a>
+            <a class="btn btn--ghost btn--lg no-channel" href="#como-funciona" data-i18n="lp.hero.how">Ver como funciona</a>
           </div>
           <ul class="hero__points reveal">
             <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><span data-i18n="lp.hero.p1">Calculadora de emissões pronta para testar</span></li>
@@ -397,15 +400,22 @@
       <div class="container cta__grid">
         <div class="cta__copy reveal">
           <h2 id="cta-title" class="cta__title" data-i18n="lp.cta.title">Sua empresa pode produzir mais, desperdiçando menos.</h2>
-          <p class="cta__lead" data-i18n="lp.cta.lead">Conte um pouco sobre a sua operação e solicite uma demonstração da plataforma.</p>
-          <a class="btn btn--light btn--lg cta__btn" href="#nome" data-demo>
-            <span data-i18n="lp.cta.demo">Solicitar demonstração</span>
-            <svg class="icon" aria-hidden="true"><use href="#i-down" /></svg>
+          <p class="cta__lead" data-i18n="lp.cta.lead">Teste a calculadora com os números de uma fatura de energia e de combustível. Leva poucos minutos e não precisa de cadastro.</p>
+          <a class="btn btn--light btn--lg cta__btn" href="app/app.html">
+            <span data-i18n="lp.nav.try">Testar calculadora de emissões</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
           </a>
         </div>
 
         <form class="form reveal" id="demoForm" novalidate aria-labelledby="form-title">
-          <h3 class="form__title" id="form-title" data-i18n="lp.form.title">Solicitar demonstração</h3>
+          <!-- Sem canal de contato configurado, o formulário avisa ANTES de
+               qualquer dado ser digitado que é só um teste (landing.js). -->
+          <p class="form__badge no-channel" data-i18n="lp.form.test.tag">Formulário de teste</p>
+          <h3 class="form__title" id="form-title">
+            <span class="needs-channel" data-i18n="lp.pilot">Conversar sobre um piloto</span>
+            <span class="no-channel" data-i18n="lp.form.title.test">Prévia do formulário de piloto</span>
+          </h3>
+          <p class="form__notice no-channel" id="formTestNotice" data-i18n="lp.form.test.notice">Ainda não temos um canal de contato ativo. Este formulário é só uma demonstração: nada do que você digitar é enviado à equipe ou salvo.</p>
           <div class="field">
             <label for="nome" data-i18n="lp.form.name">Nome</label>
             <input id="nome" name="nome" type="text" autocomplete="name" required minlength="3"
@@ -431,9 +441,10 @@
             <p class="field__error" id="telefone-erro" aria-live="polite"></p>
           </div>
           <button class="btn btn--primary btn--lg btn--block" type="submit">
-            <span data-i18n="lp.cta.demo">Solicitar demonstração</span>
+            <span class="needs-channel" data-i18n="lp.form.submit">Enviar</span>
+            <span class="no-channel" data-i18n="lp.form.submit.test">Testar formulário (nada é enviado)</span>
           </button>
-          <p class="form__legal" data-i18n="lp.form.legal">Ao enviar, você concorda com a nossa <a href="privacidade.html">Política de privacidade</a>.</p>
+          <p class="form__legal needs-channel" data-i18n="lp.form.legal">Ao enviar, você concorda com a nossa <a href="privacidade.html">Política de privacidade</a>.</p>
           <p class="form__status" id="formStatus" role="status" aria-live="polite" hidden></p>
         </form>
       </div>
