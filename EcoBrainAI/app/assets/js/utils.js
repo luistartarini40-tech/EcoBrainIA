@@ -37,9 +37,17 @@ const $ = (id) => document.getElementById(id);
 const CONSUMPTION_FIELDS = ['electricity', 'gas', 'diesel'];
 const FACTOR_FIELDS = ['fe_electricity', 'fe_gas', 'fe_diesel'];
 const NUMBER_FIELDS = ['production', ...CONSUMPTION_FIELDS, ...FACTOR_FIELDS];
+// Ano de referência (opcional) de cada fator: year_fe_electricity...
+const YEAR_FIELDS = FACTOR_FIELDS.map((id) => 'year_' + id);
+const ERROR_FIELDS = [...NUMBER_FIELDS, ...YEAR_FIELDS];
 
 // Fatores padrão do protótipo — ILUSTRATIVOS, sem fonte oficial.
+// Não há fonte, ano ou região para eles: por isso aparecem como
+// "Valor ilustrativo" até a pessoa informar um fator com origem.
 const DEFAULT_FACTORS = { fe_electricity: 0.085, fe_gas: 1.9, fe_diesel: 2.68 };
+
+// Escapa texto digitado pela pessoa antes de colocar em innerHTML
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // Estado do último cálculo válido. "dirty" = os campos mudaram
 // depois desse cálculo (a tela avisa que os números estão antigos).
@@ -66,8 +74,61 @@ function readNumber(id) {
   return Number.isFinite(n) ? n : NaN;
 }
 
+// Fonte, ano e região de cada fator, como estão nos campos agora.
+function readFactorMeta() {
+  const meta = {};
+  FACTOR_FIELDS.forEach((id) => {
+    const year = $('year_' + id).value.trim();
+    meta[id] = {
+      source: $('src_' + id).value.trim(),
+      year: /^\d{4}$/.test(year) ? Number(year) : null,
+      region: $('region_' + id).value.trim(),
+    };
+  });
+  return meta;
+}
+
+/**
+ * EB_factorInfo(id, valor, meta) — texto curto sobre a origem do
+ * fator, mostrado no formulário, no relatório e no CSV:
+ *   - com fonte/ano/região informados → "Fonte: X · 2024 · Brasil"
+ *   - valor padrão sem fonte          → "Valor ilustrativo · sem fonte oficial"
+ *   - outro valor sem fonte           → "Fonte não informada"
+ * Nunca inventa uma fonte.
+ */
+function factorInfo(id, value, meta) {
+  const m = meta || {};
+  if (m.source || m.year || m.region) {
+    const parts = [m.source ? `${EB_tr('Fonte', 'Source')}: ${m.source}` : EB_tr('Fonte não informada', 'Source not provided')];
+    if (m.year) parts.push(String(m.year));
+    if (m.region) parts.push(m.region);
+    return parts.join(' · ');
+  }
+  if (value === DEFAULT_FACTORS[id]) return EB_tr('Valor ilustrativo · sem fonte oficial', 'Illustrative value · no official source');
+  return EB_tr('Fonte não informada', 'Source not provided');
+}
+window.EB_factorInfo = factorInfo;
+
+// Algum fator usado no cálculo é o ilustrativo, sem fonte?
+const usesIllustrative = (v) =>
+  FACTOR_FIELDS.some((id) => v[id] === DEFAULT_FACTORS[id] && !(v.meta[id].source || v.meta[id].year || v.meta[id].region));
+window.EB_usesIllustrativeFactors = usesIllustrative;
+
+/** Atualiza o texto de origem embaixo de cada fator (aba Dados). */
+function updateFactorMeta() {
+  const meta = readFactorMeta();
+  FACTOR_FIELDS.forEach((id) => {
+    const v = readNumber(id);
+    $('meta_' + id).textContent = factorInfo(id, v, meta[id]);
+  });
+}
+window.EB_updateFactorMeta = updateFactorMeta;
+
 function fieldLabel(id) {
   const labels = {
+    year_fe_electricity: EB_tr('Ano do fator da eletricidade', 'Electricity factor year'),
+    year_fe_gas: EB_tr('Ano do fator do gás natural', 'Natural gas factor year'),
+    year_fe_diesel: EB_tr('Ano do fator do diesel', 'Diesel factor year'),
     production: EB_tr('Produção', 'Production'),
     electricity: EB_tr('Eletricidade', 'Electricity'),
     gas: EB_tr('Gás natural', 'Natural gas'),
@@ -86,6 +147,7 @@ function errorMessage(err) {
       : EB_tr('Campo obrigatório. Use 0 se não houver consumo.', 'Required. Use 0 if there is no consumption.');
   }
   if (err.code === 'negative') return EB_tr('O valor não pode ser negativo.', 'The value cannot be negative.');
+  if (err.code === 'year') return EB_tr('Use um ano com 4 dígitos, entre 1900 e 2100.', 'Use a 4-digit year between 1900 and 2100.');
   return EB_tr('Digite um número válido.', 'Enter a valid number.');
 }
 
@@ -112,6 +174,15 @@ function validateInputs() {
       values[id] = v;
     }
   });
+  // Ano de referência dos fatores: opcional, mas se preenchido tem
+  // que ser um ano de verdade (4 dígitos).
+  YEAR_FIELDS.forEach((id) => {
+    const el = $(id);
+    const y = el.value.trim();
+    const bad = el.validity.badInput || (y !== '' && !(/^\d{4}$/.test(y) && +y >= 1900 && +y <= 2100));
+    if (bad) errors.push({ id, code: 'year' });
+  });
+  values.meta = readFactorMeta();
   return { ok: errors.length === 0, values, errors };
 }
 window.EB_validateInputs = validateInputs;
@@ -122,7 +193,7 @@ let shownErrors = [];   // erros visíveis agora (refeitos ao trocar o idioma)
 let shownContext = 'calc';
 
 function clearErrors() {
-  NUMBER_FIELDS.forEach((id) => {
+  ERROR_FIELDS.forEach((id) => {
     const input = $(id);
     input.removeAttribute('aria-invalid');
     input.removeAttribute('aria-describedby');
@@ -175,7 +246,7 @@ function showErrors(errors, { focus = true, context = 'calc' } = {}) {
 
   // Se algum fator inválido está dentro da seção recolhida, abre a seção
   const details = document.querySelector('#calcForm details.advanced');
-  if (details && errors.some((e) => FACTOR_FIELDS.includes(e.id))) details.open = true;
+  if (details && errors.some((e) => FACTOR_FIELDS.includes(e.id) || YEAR_FIELDS.includes(e.id))) details.open = true;
 
   if (focus) {
     if (window.EB_showTab) EB_showTab('dados');
@@ -243,15 +314,38 @@ function productionText(v) {
 }
 window.EB_productionText = productionText;
 
-/** Barras "Fontes de Emissão" (Dashboard). */
-function renderSources(r) {
-  // A barra mais alta sempre fica 100% cheia; as outras mostram a
-  // proporção em relação a ela (não em relação ao total geral).
-  const max = Math.max(r ? r.ele_kg : 0, r ? r.gas_kg : 0, r ? r.diesel_kg : 0, 1);
-  const width = (kg) => (r ? (kg / max * 100).toFixed(0) : 0) + '%';
-  $('barEle').style.width = width(r && r.ele_kg);
-  $('barGas').style.width = width(r && r.gas_kg);
-  $('barDiesel').style.width = width(r && r.diesel_kg);
+/**
+ * EB_shares(r) — participação de cada fonte no TOTAL de emissões
+ * (0 a 100). Com total zero não existe participação: devolve null
+ * (a tela mostra "—", nunca NaN ou Infinity).
+ */
+function shares(r) {
+  if (!r || !(r.total_kg > 0)) return null;
+  return {
+    ele: (r.ele_kg / r.total_kg) * 100,
+    gas: (r.gas_kg / r.total_kg) * 100,
+    diesel: (r.diesel_kg / r.total_kg) * 100,
+  };
+}
+window.EB_shares = shares;
+
+/**
+ * Barras "Fontes de Emissão" (Dashboard). Cada barra mostra
+ * emissões da fonte ÷ emissões totais — antes, a maior fonte virava
+ * 100% e as outras eram medidas em relação a ela, o que não batia
+ * com o texto "participação no total". O valor em kg CO₂e e o % vão
+ * escritos ao lado, para ler o gráfico sem depender da barra/cor.
+ */
+function renderSources(v, r) {
+  const sh = shares(r);
+  [['Ele', 'ele', 'ele_kg'], ['Gas', 'gas', 'gas_kg'], ['Diesel', 'diesel', 'diesel_kg']].forEach(([suffix, key, kgKey]) => {
+    const pct = sh ? sh[key] : null;
+    $('bar' + suffix).style.width = pct === null ? '0%' : pct.toFixed(2) + '%';
+    $('val' + suffix).textContent = !r
+      ? '—'
+      : `${fmt(r[kgKey], 0, 2)} kg CO₂e · ${pct === null ? '—' : fmt(pct, 1) + '%'}`;
+  });
+  $('sourcesFactorNote').hidden = !(r && v && usesIllustrative(v));
 }
 
 /** Tabela do relatório (aba "Relatório"). */
@@ -263,13 +357,16 @@ function renderReportTable(v, r) {
     return;
   }
   const rows = [
-    [EB_tr('Eletricidade (kWh)', 'Electricity (kWh)'), v.electricity, v.fe_electricity, 'kg/kWh', r.ele_kg],
-    [EB_tr('Gás natural (m³)', 'Natural gas (m³)'), v.gas, v.fe_gas, 'kg/m³', r.gas_kg],
-    ['Diesel (L)', v.diesel, v.fe_diesel, 'kg/L', r.diesel_kg],
+    [EB_tr('Eletricidade (kWh)', 'Electricity (kWh)'), v.electricity, 'fe_electricity', 'kg/kWh', r.ele_kg],
+    [EB_tr('Gás natural (m³)', 'Natural gas (m³)'), v.gas, 'fe_gas', 'kg/m³', r.gas_kg],
+    ['Diesel (L)', v.diesel, 'fe_diesel', 'kg/L', r.diesel_kg],
   ];
+  // Fator + origem do fator (fonte/ano/região, ou "ilustrativo")
   body.innerHTML = rows
-    .map(([name, qty, fe, unit, kg]) =>
-      `<tr><td>${name}</td><td>${fmt(qty, 0, 2)}</td><td>${fmt(fe, 0, 4)} ${unit}</td><td>${fmt(kg, 2)}</td></tr>`)
+    .map(([name, qty, feId, unit, kg]) =>
+      `<tr><td>${name}</td><td>${fmt(qty, 0, 2)}</td>` +
+      `<td>${fmt(v[feId], 0, 4)} ${unit}<small class="factor-src">${esc(factorInfo(feId, v[feId], v.meta[feId]))}</small></td>` +
+      `<td>${fmt(kg, 2)}</td></tr>`)
     .join('');
   $('reportTotal').textContent = fmt(r.total_kg, 2);
 }
@@ -295,8 +392,9 @@ function renderResults() {
   $('sumProduction').textContent = r ? productionText(v) : dash;
   $('sumIntensity').textContent = r ? intensityText(r) : dash;
 
-  renderSources(r);
+  renderSources(v, r);
   renderReportTable(v, r);
+  updateFactorMeta();
   $('staleNotice').hidden = !(r && EB_state.dirty);
 }
 window.EB_renderResults = renderResults;
@@ -343,6 +441,7 @@ window.EB_collect = function () {
   };
   const data = { projectName: $('projectName').value.trim(), tasks: [] };
   NUMBER_FIELDS.forEach((id) => (data[id] = num(id)));
+  data.factorMeta = readFactorMeta(); // fonte/ano/região de cada fator
 
   document.querySelectorAll('#taskAccordion .task-item').forEach((it) => {
     const input = it.querySelector('input[type="checkbox"]');
@@ -369,6 +468,12 @@ window.EB_fill = function (d) {
   ['production', ...CONSUMPTION_FIELDS].forEach((id) => ($(id).value = asField(d[id])));
   // Projetos antigos podem não ter o fator salvo: aí usa o padrão.
   FACTOR_FIELDS.forEach((id) => ($(id).value = asField(id in d ? d[id] : DEFAULT_FACTORS[id])));
+  FACTOR_FIELDS.forEach((id) => {
+    const m = (d.factorMeta && d.factorMeta[id]) || {};
+    $('src_' + id).value = m.source || '';
+    $('year_' + id).value = m.year || '';
+    $('region_' + id).value = m.region || '';
+  });
 
   const doneById = new Map((d.tasks || []).map((t) => [t.id, t.done]));
   document.querySelectorAll('#taskAccordion input[type="checkbox"]').forEach((chk) => {

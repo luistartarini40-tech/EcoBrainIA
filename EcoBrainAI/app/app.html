@@ -97,18 +97,25 @@
         <div class="grid two">
           <div class="card">
             <h2 data-i18n="app.sources">Fontes de Emissão</h2>
+            <!-- Cada barra = emissões da fonte ÷ emissões totais. O valor
+                 em kg CO₂e e o percentual ficam escritos ao lado, para
+                 que o gráfico possa ser lido sem depender da barra/cor. -->
             <div class="bars">
-              <div class="bar"><span data-i18n="app.electricity">Eletricidade</span>
-                <div class="bar-track"><div class="bar-fill" id="barEle"></div></div>
+              <div class="bar">
+                <div class="bar-head"><span data-i18n="app.electricity">Eletricidade</span><strong class="bar-value" id="valEle">—</strong></div>
+                <div class="bar-track" aria-hidden="true"><div class="bar-fill" id="barEle"></div></div>
               </div>
-              <div class="bar"><span data-i18n="app.gas">Gás Natural</span>
-                <div class="bar-track"><div class="bar-fill" id="barGas"></div></div>
+              <div class="bar">
+                <div class="bar-head"><span data-i18n="app.gas">Gás Natural</span><strong class="bar-value" id="valGas">—</strong></div>
+                <div class="bar-track" aria-hidden="true"><div class="bar-fill" id="barGas"></div></div>
               </div>
-              <div class="bar"><span>Diesel</span>
-                <div class="bar-track"><div class="bar-fill" id="barDiesel"></div></div>
+              <div class="bar">
+                <div class="bar-head"><span>Diesel</span><strong class="bar-value" id="valDiesel">—</strong></div>
+                <div class="bar-track" aria-hidden="true"><div class="bar-fill" id="barDiesel"></div></div>
               </div>
             </div>
-            <p class="muted footnote" data-i18n="app.sources.note">Participação relativa de cada fonte no total de emissões.</p>
+            <p class="muted footnote" data-i18n="app.sources.note">Participação de cada fonte no total de emissões (kg CO₂e e % do total).</p>
+            <p class="muted footnote" id="sourcesFactorNote" hidden data-i18n="app.sources.illustrative">Calculado com fatores de emissão ilustrativos.</p>
           </div>
           <div class="card">
             <h2 data-i18n="app.progress">Progresso do Plano</h2>
@@ -142,15 +149,41 @@
           </div>
           <details class="advanced">
             <summary data-i18n="app.data.factors">Fatores de emissão (editar)</summary>
-            <div class="grid three">
-              <label><span data-i18n="app.data.fe.electricity">Eletricidade — kgCO₂e/kWh</span><input type="number" id="fe_electricity" min="0" step="any" value="0.085" inputmode="decimal" required />
-                <small class="field-error" id="err-fe_electricity" hidden></small></label>
-              <label><span data-i18n="app.data.fe.gas">Gás natural — kgCO₂e/m³</span><input type="number" id="fe_gas" min="0" step="any" value="1.9" inputmode="decimal" required />
-                <small class="field-error" id="err-fe_gas" hidden></small></label>
-              <label>Diesel — kgCO₂e/L<input type="number" id="fe_diesel" min="0" step="any" value="2.68" inputmode="decimal" required />
-                <small class="field-error" id="err-fe_diesel" hidden></small></label>
+            <p class="muted footnote" data-i18n="app.data.factors.note">Os valores padrão são ilustrativos e não têm fonte oficial. Ao usar um fator oficial (ex.: GHG Protocol, MCTI/SEEG), informe a fonte, o ano de referência e a região — eles aparecem no relatório.</p>
+            <!-- Um bloco por fator: valor + fonte, ano e região (opcionais).
+                 O texto .factor-meta embaixo resume a origem do fator. -->
+            <div class="factor-grid">
+              <fieldset class="factor">
+                <legend data-i18n="app.electricity">Eletricidade</legend>
+                <label><span data-i18n="app.data.fe.electricity">Eletricidade — kgCO₂e/kWh</span><input type="number" id="fe_electricity" min="0" step="any" value="0.085" inputmode="decimal" required />
+                  <small class="field-error" id="err-fe_electricity" hidden></small></label>
+                <label><span data-i18n="app.data.fe.source">Fonte (opcional)</span><input type="text" id="src_fe_electricity" maxlength="120" placeholder="Ex.: órgão ou publicação" data-i18n-attr="placeholder:app.data.fe.source.ph" /></label>
+                <label><span data-i18n="app.data.fe.year">Ano de referência</span><input type="number" id="year_fe_electricity" min="1900" max="2100" step="1" inputmode="numeric" placeholder="Ex.: 2024" data-i18n-attr="placeholder:app.data.fe.year.ph" />
+                  <small class="field-error" id="err-year_fe_electricity" hidden></small></label>
+                <label><span data-i18n="app.data.fe.region">Região</span><input type="text" id="region_fe_electricity" maxlength="80" placeholder="Ex.: Brasil" data-i18n-attr="placeholder:app.data.fe.region.ph" /></label>
+                <p class="factor-meta" id="meta_fe_electricity"></p>
+              </fieldset>
+              <fieldset class="factor">
+                <legend data-i18n="app.gas">Gás Natural</legend>
+                <label><span data-i18n="app.data.fe.gas">Gás natural — kgCO₂e/m³</span><input type="number" id="fe_gas" min="0" step="any" value="1.9" inputmode="decimal" required />
+                  <small class="field-error" id="err-fe_gas" hidden></small></label>
+                <label><span data-i18n="app.data.fe.source">Fonte (opcional)</span><input type="text" id="src_fe_gas" maxlength="120" placeholder="Ex.: órgão ou publicação" data-i18n-attr="placeholder:app.data.fe.source.ph" /></label>
+                <label><span data-i18n="app.data.fe.year">Ano de referência</span><input type="number" id="year_fe_gas" min="1900" max="2100" step="1" inputmode="numeric" placeholder="Ex.: 2024" data-i18n-attr="placeholder:app.data.fe.year.ph" />
+                  <small class="field-error" id="err-year_fe_gas" hidden></small></label>
+                <label><span data-i18n="app.data.fe.region">Região</span><input type="text" id="region_fe_gas" maxlength="80" placeholder="Ex.: Brasil" data-i18n-attr="placeholder:app.data.fe.region.ph" /></label>
+                <p class="factor-meta" id="meta_fe_gas"></p>
+              </fieldset>
+              <fieldset class="factor">
+                <legend>Diesel</legend>
+                <label>Diesel — kgCO₂e/L<input type="number" id="fe_diesel" min="0" step="any" value="2.68" inputmode="decimal" required />
+                  <small class="field-error" id="err-fe_diesel" hidden></small></label>
+                <label><span data-i18n="app.data.fe.source">Fonte (opcional)</span><input type="text" id="src_fe_diesel" maxlength="120" placeholder="Ex.: órgão ou publicação" data-i18n-attr="placeholder:app.data.fe.source.ph" /></label>
+                <label><span data-i18n="app.data.fe.year">Ano de referência</span><input type="number" id="year_fe_diesel" min="1900" max="2100" step="1" inputmode="numeric" placeholder="Ex.: 2024" data-i18n-attr="placeholder:app.data.fe.year.ph" />
+                  <small class="field-error" id="err-year_fe_diesel" hidden></small></label>
+                <label><span data-i18n="app.data.fe.region">Região</span><input type="text" id="region_fe_diesel" maxlength="80" placeholder="Ex.: Brasil" data-i18n-attr="placeholder:app.data.fe.region.ph" /></label>
+                <p class="factor-meta" id="meta_fe_diesel"></p>
+              </fieldset>
             </div>
-            <p class="muted footnote" data-i18n="app.data.factors.note">Valores ilustrativos. Substitua pelos fatores oficiais (ex.: GHG Protocol, MCTI/SEEG) antes de usar com um cliente real.</p>
           </details>
           <!-- Resumo dos erros (preenchido por showErrors em utils.js) -->
           <div id="formErrors" class="notice notice--error" role="alert" tabindex="-1" hidden></div>

@@ -56,7 +56,9 @@
   // Qualquer mudança num campo do formulário: avisa que o resultado
   // na tela é do cálculo anterior e atualiza os erros (utils.js).
   document.getElementById('calcForm').addEventListener('input', (e) => {
-    if (e.target.type === 'number') EB_markDirty();
+    if (e.target.id === 'projectName') return; // o nome não muda o cálculo
+    EB_markDirty();
+    if (e.target.closest('.factor')) EB_updateFactorMeta(); // origem do fator, ao vivo
   });
 
   // Botão "Recalcular agora" do aviso de resultado desatualizado

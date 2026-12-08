@@ -15,12 +15,19 @@ html.dark .kpi strong { color: var(--color-primary); }
 
 /* ---- Barras "Fontes de Emissão" ---- */
 .bars { display: flex; flex-direction: column; gap: var(--space-4); }
-.bar span {
-  display: block;
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
+/* Nome da fonte à esquerda; "19.000 kg CO₂e · 66,4%" à direita */
+.bar-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 var(--space-3);
   margin-bottom: var(--space-1);
 }
+.bar-head span { font-size: 0.85rem; color: var(--color-text-muted); }
+.bar-value { font-size: 0.85rem; font-variant-numeric: tabular-nums; color: var(--color-text); }
+.bars + .footnote { margin-top: var(--space-4); }
+.footnote + .footnote { margin-top: var(--space-1); }
 /* .bar-track = trilha cinza de fundo; .bar-fill = preenchimento
    verde cuja largura (width) o JS (utils.js, função calc()) ajusta
    conforme a participação de cada fonte no total de emissões. */
@@ -188,6 +195,9 @@ table.report tfoot th { border-top: 2px solid var(--color-border); border-bottom
 .report-summary div { min-width: 0; }
 .report-summary dt { font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 0.15rem; }
 .report-summary dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* Origem do fator embaixo do valor, na tabela do relatório */
+.factor-src { display: block; font-size: 0.75rem; color: var(--color-text-muted); margin-top: 0.15rem; }
 
 #reportTasks { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 

@@ -33,6 +33,7 @@
     const r = run.result;
     const data = window.EB_collect(); // nome do projeto + tarefas
     const num = (n, d) => n.toFixed(d); // mesmo arredondamento da tela
+    const sh = EB_shares(r); // participação no total (null se total = 0)
 
     // O CSV sai no idioma escolhido (EB_tr vem de i18n.js)
     const t = EB_tr;
@@ -46,10 +47,17 @@
       [t('FE Eletricidade (kgCO2e/kWh)', 'EF Electricity (kgCO2e/kWh)'), v.fe_electricity],
       [t('FE Gás (kgCO2e/m3)', 'EF Gas (kgCO2e/m3)'), v.fe_gas],
       [t('FE Diesel (kgCO2e/L)', 'EF Diesel (kgCO2e/L)'), v.fe_diesel],
+      // Origem de cada fator (fonte/ano/região ou "valor ilustrativo")
+      [t('Origem FE eletricidade', 'EF electricity reference'), EB_factorInfo('fe_electricity', v.fe_electricity, v.meta.fe_electricity)],
+      [t('Origem FE gás', 'EF gas reference'), EB_factorInfo('fe_gas', v.fe_gas, v.meta.fe_gas)],
+      [t('Origem FE diesel', 'EF diesel reference'), EB_factorInfo('fe_diesel', v.fe_diesel, v.meta.fe_diesel)],
       [t('CO2e eletricidade (kg)', 'Electricity CO2e (kg)'), num(r.ele_kg, 2)],
       [t('CO2e gás natural (kg)', 'Natural gas CO2e (kg)'), num(r.gas_kg, 2)],
       [t('CO2e diesel (kg)', 'Diesel CO2e (kg)'), num(r.diesel_kg, 2)],
       [t('CO2e total (kg)', 'Total CO2e (kg)'), num(r.total_kg, 2)],
+      [t('Participação eletricidade (%)', 'Electricity share (%)'), sh ? num(sh.ele, 1) : '—'],
+      [t('Participação gás natural (%)', 'Natural gas share (%)'), sh ? num(sh.gas, 1) : '—'],
+      [t('Participação diesel (%)', 'Diesel share (%)'), sh ? num(sh.diesel, 1) : '—'],
       [t('Escopo 1 (kg)', 'Scope 1 (kg)'), num(r.scope1_kg, 2)],
       [t('Escopo 2 (kg)', 'Scope 2 (kg)'), num(r.scope2_kg, 2)],
       [t('Intensidade (kg/unid)', 'Intensity (kg/unit)'), r.intensity === null ? t('Intensidade indisponível', 'Intensity unavailable') : num(r.intensity, 3)],
