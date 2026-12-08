@@ -29,6 +29,7 @@
 
   function syncNotices() {
     $('demoBanner').hidden = !EB_state.isDemo;
+    if (window.EB_renderReportHead) EB_renderReportHead(); // "Origem dos dados" no relatório
     // Estado vazio: sem cálculo na tela (e sem exemplo)
     $('emptyNotice').hidden = !!EB_state.result || EB_state.isDemo;
   }

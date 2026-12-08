@@ -38,7 +38,7 @@ const FACTOR_FIELDS = ['fe_electricity', 'fe_gas', 'fe_diesel'];
 const NUMBER_FIELDS = ['production', ...CONSUMPTION_FIELDS, ...FACTOR_FIELDS];
 // Ano de referência (opcional) de cada fator: year_fe_electricity...
 const YEAR_FIELDS = FACTOR_FIELDS.map((id) => 'year_' + id);
-const ERROR_FIELDS = [...NUMBER_FIELDS, ...YEAR_FIELDS];
+const ERROR_FIELDS = ['referenceMonth', ...NUMBER_FIELDS, ...YEAR_FIELDS];
 
 // Fatores padrão do protótipo — ILUSTRATIVOS, sem fonte oficial.
 // Não há fonte, ano ou região para eles: por isso aparecem como
@@ -125,6 +125,7 @@ window.EB_updateFactorMeta = updateFactorMeta;
 
 function fieldLabel(id) {
   const labels = {
+    referenceMonth: EB_tr('Mês de referência', 'Reference month'),
     year_fe_electricity: EB_tr('Ano do fator da eletricidade', 'Electricity factor year'),
     year_fe_gas: EB_tr('Ano do fator do gás natural', 'Natural gas factor year'),
     year_fe_diesel: EB_tr('Ano do fator do diesel', 'Diesel factor year'),
@@ -146,6 +147,7 @@ function errorMessage(err) {
       : EB_tr('Campo obrigatório. Use 0 se não houver consumo.', 'Required. Use 0 if there is no consumption.');
   }
   if (err.code === 'negative') return EB_tr('O valor não pode ser negativo.', 'The value cannot be negative.');
+  if (err.code === 'month') return EB_tr('Use o formato AAAA-MM (ex.: 2026-06).', 'Use the YYYY-MM format (e.g., 2026-06).');
   if (err.code === 'year') return EB_tr('Use um ano com 4 dígitos, entre 1900 e 2100.', 'Use a 4-digit year between 1900 and 2100.');
   return EB_tr('Digite um número válido.', 'Enter a valid number.');
 }
@@ -156,9 +158,23 @@ function errorMessage(err) {
  * (ou null para a produção vazia) — é exatamente o que o cálculo,
  * a tela e as exportações usam.
  */
+// Mês de referência: opcional; "AAAA-MM" (o <input type="month"> já
+// entrega nesse formato; em navegadores sem esse campo, a pessoa digita).
+function readMonth() {
+  const el = $('referenceMonth');
+  const txt = el.value.trim();
+  if (el.validity.badInput) return NaN;
+  if (txt === '') return null;
+  const m = /^(\d{4})-(\d{2})$/.exec(txt);
+  return m && +m[2] >= 1 && +m[2] <= 12 ? txt : NaN;
+}
+
 function validateInputs() {
   const values = {};
   const errors = [];
+  const month = readMonth();
+  if (Number.isNaN(month)) errors.push({ id: 'referenceMonth', code: 'month' });
+  values.referenceMonth = Number.isNaN(month) ? null : month;
   NUMBER_FIELDS.forEach((id) => {
     const required = id !== 'production';
     const v = readNumber(id);
@@ -313,6 +329,34 @@ function productionText(v) {
 }
 window.EB_productionText = productionText;
 
+/** "2026-06" → "Junho de 2026" / "June 2026"; vazio → "Não informado". */
+function monthText(month) {
+  if (!month) return EB_tr('Não informado', 'Not specified');
+  const [y, m] = month.split('-').map(Number);
+  const locale = EB_lang() === 'en' ? 'en-US' : 'pt-BR';
+  const txt = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(y, m - 1, 1)));
+  return txt.charAt(0).toUpperCase() + txt.slice(1);
+}
+window.EB_monthText = monthText;
+
+const projectText = () => $('projectName').value.trim() || EB_tr('Sem nome', 'Untitled');
+const originText = () => (EB_state.isDemo
+  ? EB_tr('Dados de demonstração', 'Demo data')
+  : EB_tr('Informados pelo usuário', 'Entered by the user'));
+window.EB_projectText = projectText;
+window.EB_originText = originText;
+
+/** Cabeçalho do relatório (projeto, mês de referência, origem) — vai para o PDF. */
+function renderReportHead(v) {
+  $('repProject').textContent = projectText();
+  // Mês do último cálculo válido; sem cálculo, o que está no campo
+  const typed = readMonth();
+  const month = v ? v.referenceMonth : (Number.isNaN(typed) ? null : typed);
+  $('repMonth').textContent = monthText(month);
+  $('repOrigin').textContent = originText();
+}
+window.EB_renderReportHead = () => renderReportHead(EB_state.values);
+
 /**
  * EB_shares(r) — participação de cada fonte no TOTAL de emissões
  * (0 a 100). Com total zero não existe participação: devolve null
@@ -360,12 +404,19 @@ function renderReportTable(v, r) {
     [EB_tr('Gás natural (m³)', 'Natural gas (m³)'), v.gas, 'fe_gas', 'kg/m³', r.gas_kg],
     ['Diesel (L)', v.diesel, 'fe_diesel', 'kg/L', r.diesel_kg],
   ];
-  // Fator + origem do fator (fonte/ano/região, ou "ilustrativo")
+  // Fator + origem do fator (fonte/ano/região, ou "ilustrativo").
+  // data-label = nome da coluna, usado no celular, onde a tabela vira
+  // uma lista empilhada (ver painel.css) e cada valor leva seu rótulo.
+  const h = {
+    qty: EB_tr('Quantidade', 'Quantity'),
+    fe: EB_tr('Fator', 'Factor'),
+    kg: 'CO₂e (kg)',
+  };
   body.innerHTML = rows
     .map(([name, qty, feId, unit, kg]) =>
-      `<tr><td>${name}</td><td>${fmt(qty, 0, 2)}</td>` +
-      `<td>${fmt(v[feId], 0, 4)} ${unit}<small class="factor-src">${esc(factorInfo(feId, v[feId], v.meta[feId]))}</small></td>` +
-      `<td>${fmt(kg, 2)}</td></tr>`)
+      `<tr><th scope="row" class="row-name">${name}</th><td data-label="${h.qty}"><span class="cell">${fmt(qty, 0, 2)}</span></td>` +
+      `<td data-label="${h.fe}"><span class="cell">${fmt(v[feId], 0, 4)} ${unit}<small class="factor-src">${esc(factorInfo(feId, v[feId], v.meta[feId]))}</small></span></td>` +
+      `<td data-label="${h.kg}"><span class="cell">${fmt(kg, 2)}</span></td></tr>`)
     .join('');
   $('reportTotal').textContent = fmt(r.total_kg, 2);
 }
@@ -393,6 +444,7 @@ function renderResults() {
 
   renderSources(v, r);
   renderReportTable(v, r);
+  renderReportHead(v);
   updateFactorMeta();
   $('staleNotice').hidden = !(r && EB_state.dirty);
   if (window.EB_syncNotices) EB_syncNotices(); // demo.js — aviso de exemplo / estado vazio
@@ -439,7 +491,8 @@ window.EB_collect = function () {
     const v = readNumber(id);
     return v === null || Number.isNaN(v) ? null : v;
   };
-  const data = { projectName: $('projectName').value.trim(), tasks: [] };
+  const month = readMonth();
+  const data = { projectName: $('projectName').value.trim(), referenceMonth: Number.isNaN(month) ? null : month, tasks: [] };
   NUMBER_FIELDS.forEach((id) => (data[id] = num(id)));
   data.factorMeta = readFactorMeta(); // fonte/ano/região de cada fator
 
@@ -465,6 +518,7 @@ window.EB_collect = function () {
 window.EB_fill = function (d) {
   const asField = (v) => (v === null || v === undefined || Number.isNaN(v) ? '' : String(v));
   $('projectName').value = d.projectName || '';
+  $('referenceMonth').value = d.referenceMonth || '';
   ['production', ...CONSUMPTION_FIELDS].forEach((id) => ($(id).value = asField(d[id])));
   // Projetos antigos podem não ter o fator salvo: aí usa o padrão.
   FACTOR_FIELDS.forEach((id) => ($(id).value = asField(id in d ? d[id] : DEFAULT_FACTORS[id])));

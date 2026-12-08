@@ -39,7 +39,9 @@
     const t = EB_tr;
     const rows = [
       [t('Campo', 'Field'), t('Valor', 'Value')],
-      [t('Projeto', 'Project'), data.projectName],
+      [t('Projeto', 'Project'), EB_projectText()],
+      [t('Mês de referência', 'Reference month'), EB_monthText(v.referenceMonth)],
+      [t('Origem dos dados', 'Data origin'), EB_originText()],
       [t('Produção (unid/mês)', 'Production (units/month)'), v.production === null ? t('Não informada', 'Not provided') : v.production],
       [t('Eletricidade (kWh)', 'Electricity (kWh)'), v.electricity],
       [t('Gás Natural (m3)', 'Natural Gas (m3)'), v.gas],
@@ -82,8 +84,13 @@
   window.EB_exportPDF = function () {
     // Valida e recalcula antes de imprimir: o PDF mostra exatamente
     // os valores validados (e nada é impresso se houver erro).
-    if (!window.EB_runCalculation({ context: 'export' })) return;
+    const run = window.EB_runCalculation({ context: 'export' });
+    if (!run) return;
     window.EB_updateKPIs(); // resumo de tarefas do relatório em dia
+    // O título da página vira o nome sugerido do arquivo PDF
+    const original = document.title;
+    document.title = ['EcoBrain.AI', EB_tr('Relatório', 'Report'), EB_projectText(), EB_monthText(run.values.referenceMonth)].join(' — ');
+    window.addEventListener('afterprint', () => (document.title = original), { once: true });
     window.print();
   };
 

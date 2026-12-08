@@ -150,6 +150,12 @@
             <label><span data-i18n="app.data.name">Nome do projeto</span>
               <input type="text" id="projectName" placeholder="Ex.: EcoBrain – Fábrica Alpha 2025" data-i18n-attr="placeholder:app.data.name.ph" />
             </label>
+            <label><span data-i18n="app.data.month">Mês de referência (opcional)</span>
+              <input type="month" id="referenceMonth" placeholder="AAAA-MM" data-i18n-attr="placeholder:app.data.month.ph" />
+              <small class="field-error" id="err-referenceMonth" hidden></small>
+            </label>
+          </div>
+          <div class="grid two">
             <label><span data-i18n="app.data.production">Produção (unidades/mês)</span>
               <input type="number" id="production" min="0" step="1" value="10000" inputmode="decimal" />
               <small class="field-error" id="err-production" hidden></small>
@@ -284,6 +290,14 @@
           <button id="exportPdf" class="btn" data-i18n="app.report.pdf">🖨️ Exportar / Imprimir PDF</button>
         </div>
 
+        <div class="card report-head">
+          <p class="report-kicker" data-i18n="app.report.kicker">Relatório de emissões · EcoBrain.AI</p>
+          <dl class="report-meta">
+            <div><dt data-i18n="app.report.project">Projeto</dt><dd id="repProject">—</dd></div>
+            <div><dt data-i18n="app.report.month">Mês de referência</dt><dd id="repMonth">—</dd></div>
+            <div><dt data-i18n="app.report.origin">Origem dos dados</dt><dd id="repOrigin">—</dd></div>
+          </dl>
+        </div>
         <div class="card">
           <dl class="report-summary">
             <div><dt data-i18n="app.kpi.total">CO₂e total (mês)</dt><dd id="sumTotal">—</dd></div>
@@ -294,7 +308,8 @@
           </dl>
         </div>
         <div class="card">
-          <table class="report">
+          <div class="table-wrap">
+          <table class="report" id="reportTable">
             <thead>
               <tr><th>Item</th><th data-i18n="app.report.quantity">Quantidade</th><th data-i18n="app.report.factor">Fator</th><th>CO₂e (kg)</th></tr>
             </thead>
@@ -303,6 +318,7 @@
               <tr><th colspan="3">Total</th><th id="reportTotal">0</th></tr>
             </tfoot>
           </table>
+          </div>
         </div>
         <div class="card">
           <h2 data-i18n="app.report.summary">Resumo do Plano</h2>

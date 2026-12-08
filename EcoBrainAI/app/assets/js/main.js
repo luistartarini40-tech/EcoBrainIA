@@ -60,7 +60,8 @@
   // Qualquer mudança num campo do formulário: avisa que o resultado
   // na tela é do cálculo anterior e atualiza os erros (utils.js).
   document.getElementById('calcForm').addEventListener('input', (e) => {
-    if (e.target.id === 'projectName') return; // o nome não muda o cálculo
+    // o nome não muda o cálculo: só atualiza o cabeçalho do relatório
+    if (e.target.id === 'projectName') return EB_renderReportHead();
     EB_markDirty();
     if (e.target.closest('.factor')) EB_updateFactorMeta(); // origem do fator, ao vivo
   });
