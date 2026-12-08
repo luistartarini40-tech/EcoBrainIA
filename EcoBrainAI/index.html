@@ -4,167 +4,445 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title data-i18n="home.title">EcoBrain.AI — Sustentabilidade inteligente para a indústria</title>
-  <link rel="icon" type="image/png" href="assets/img/logo.png" />
-  <meta name="description" data-i18n-attr="content:home.meta"
-    content="EcoBrain.AI: plataforma que calcula a pegada de carbono de fábricas, recomenda ações de redução e acompanha resultados." />
+  <title data-i18n="lp.title">EcoBrain.AI — Menos desperdício, mais eficiência para a indústria</title>
+  <meta name="description" data-i18n-attr="content:lp.meta"
+    content="Plataforma em desenvolvimento para pequenas e médias indústrias monitorarem o consumo de energia e água, identificarem desperdícios, reduzirem custos e acompanharem indicadores ambientais." />
+  <meta name="theme-color" content="#ffffff" />
 
-  <!-- Ordem importa: tokens primeiro (variáveis), depois base,
-       layout, componentes e por último responsivo (para "vencer"
-       as regras de telas grandes em telas pequenas). -->
-  <link rel="stylesheet" href="assets/css/tokens.css" />
-  <link rel="stylesheet" href="assets/css/base.css" />
-  <link rel="stylesheet" href="assets/css/layout.css" />
-  <link rel="stylesheet" href="assets/css/components.css" />
-  <link rel="stylesheet" href="assets/css/responsive.css" />
+  <!-- Compartilhamento em redes sociais / WhatsApp -->
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="pt_BR" />
+  <meta property="og:site_name" content="EcoBrain.AI" />
+  <meta property="og:title" content="EcoBrain.AI — Menos desperdício. Mais eficiência." />
+  <meta property="og:description"
+    content="Transforme dados de consumo em decisões inteligentes para reduzir custos e construir uma operação mais sustentável." />
+  <meta property="og:image" content="assets/img/logo.png" />
+
+  <link rel="icon" type="image/png" href="assets/img/logo-96.png" />
+  <link rel="apple-touch-icon" href="assets/img/logo.png" />
+
+  <!-- Fonte Inter hospedada no próprio site (sem Google Fonts: mais rápido e sem enviar dados do visitante a terceiros) -->
+  <link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="assets/css/landing.css" />
+
+  <!-- Liga as animações de entrada só quando há JavaScript (sem JS, tudo aparece normalmente) -->
+  <script>document.documentElement.classList.add('js');</script>
 </head>
 
 <body>
+  <!-- Ícones reutilizáveis: cada <symbol> é usado com <svg><use href="#i-nome"/></svg> -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-coins" viewBox="0 0 24 24"><ellipse cx="9" cy="7" rx="6" ry="3"/><path d="M3 7v5c0 1.7 2.7 3 6 3s6-1.3 6-3V7"/><path d="M9 15v2c0 1.7 2.7 3 6 3s6-1.3 6-3v-5c0-1.6-2.4-2.9-5.5-3"/></symbol>
+    <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15"/><path d="M5 19 13 11"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/><path d="M12 4v11"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/></symbol>
+    <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="m8 14 4-4 3 3 5-6"/></symbol>
+    <symbol id="i-factory" viewBox="0 0 24 24"><path d="M3 20V10l5 3V10l5 3V6l4 0 1 5h3v9Z"/><path d="M7 17h2M12 17h2M17 17h1"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="m9 13 2 2 4-4"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7Z"/></symbol>
+    <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18"/><path d="M16 15h2"/></symbol>
+    <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M7 18a4 4 0 0 1-.6-8A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9Z"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2 20h20Z"/><path d="M12 10v4M12 17h.01"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  </svg>
 
-  <header class="site-header" role="banner">
-    <a class="skip-link" href="#conteudo" data-i18n="skip">Pular para o conteúdo</a>
-    <div class="container nav-wrap">
-      <a class="brand" href="index.html" aria-label="Página inicial" data-i18n-attr="aria-label:brand.home">
-        <img src="assets/img/logo.png" alt="" class="logo" width="36" height="36" />
-        <span class="brand-name">EcoBrain.AI</span>
+  <a class="skip-link" href="#conteudo" data-i18n="skip">Pular para o conteúdo</a>
+
+  <!-- ============ 1. NAVEGAÇÃO ============ -->
+  <header class="header" id="topo">
+    <div class="container header__inner">
+      <a class="brand" href="index.html" aria-label="EcoBrain.AI — página inicial" data-i18n-attr="aria-label:lp.brand">
+        <picture>
+          <source srcset="assets/img/logo-96.webp" type="image/webp" />
+          <img src="assets/img/logo-96.png" alt="" width="34" height="34" class="brand__logo" />
+        </picture>
+        <span class="brand__name">EcoBrain<span class="brand__ai">.AI</span></span>
       </a>
-      <button id="menuToggle" class="menu-toggle" aria-expanded="false" aria-controls="primaryNav">☰</button>
-      <nav id="primaryNav" class="nav" aria-label="Navegação primária" data-i18n-attr="aria-label:nav.label">
-        <a href="index.html" data-i18n="nav.home">Início</a>
-        <a href="sobre.html" data-i18n="nav.about">Sobre Nós</a>
-        <a href="servicos.html" data-i18n="nav.services">Serviços</a>
-        <a href="contato.html" data-i18n="nav.contact">Contato</a>
-        <a href="app/app.html" class="badge" data-i18n="nav.app">Entrar no App</a>
-        <button id="themeToggle" class="btn ghost" aria-pressed="false" aria-label="Alternar tema" data-i18n-attr="aria-label:theme.toggle">🌙</button>
-        <button id="langToggle" class="btn ghost lang-toggle" type="button" aria-label="Switch to English" title="Switch to English" lang="en">EN</button>
-        <div class="font-controls" aria-label="Controles de fonte" data-i18n-attr="aria-label:font.controls">
-          <button id="fontDec" class="btn ghost" aria-label="Diminuir fonte" data-i18n-attr="aria-label:font.dec">A-</button>
-          <button id="fontInc" class="btn ghost" aria-label="Aumentar fonte" data-i18n-attr="aria-label:font.inc">A+</button>
+
+      <nav class="nav" id="menu" aria-label="Navegação principal" data-i18n-attr="aria-label:nav.label">
+        <ul class="nav__links">
+          <li><a href="#solucao" data-i18n="lp.nav.solution">Solução</a></li>
+          <li><a href="#como-funciona" data-i18n="lp.nav.how">Como funciona</a></li>
+          <li><a href="#beneficios" data-i18n="lp.nav.benefits">Benefícios</a></li>
+        </ul>
+        <div class="nav__actions">
+          <a class="nav__login" href="app/app.html" data-i18n="lp.nav.login">Entrar</a>
+          <a class="btn btn--primary btn--sm" href="#contato" data-demo data-i18n="lp.cta.demo">Solicitar demonstração</a>
+          <button id="langToggle" class="lang-toggle" type="button" aria-label="Switch to English" title="Switch to English" lang="en">EN</button>
         </div>
       </nav>
+
+      <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="menu"
+        aria-label="Abrir menu" data-i18n-attr="aria-label:lp.menu.open">
+        <svg class="icon icon--menu" aria-hidden="true"><use href="#i-menu" /></svg>
+        <svg class="icon icon--close" aria-hidden="true"><use href="#i-close" /></svg>
+      </button>
     </div>
   </header>
 
   <main id="conteudo">
+
+    <!-- ============ 2. HERO ============ -->
     <section class="hero" aria-labelledby="hero-title">
-      <div class="container hero-grid">
-        <div>
-          <span class="tag" data-i18n="home.tag">Projeto Acadêmico — Startup Explorer</span>
-          <h1 id="hero-title" data-i18n="home.h1">Sustentabilidade inteligente para a indústria</h1>
-          <p class="lead" data-i18n="home.lead">
-            A EcoBrain.AI transforma dados de consumo em recomendações práticas: calcule a
-            pegada de carbono da sua fábrica, receba um plano de ação e acompanhe a evolução
-            com <strong>relatórios confiáveis</strong>.
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <p class="status-pill reveal">
+            <span class="status-pill__dot" aria-hidden="true"></span>
+            <span data-i18n="lp.hero.status">Plataforma em desenvolvimento para a indústria brasileira</span>
           </p>
-          <div class="actions">
-            <a class="btn primary" href="app/app.html" data-i18n="nav.app">Entrar no App</a>
-            <a class="btn" href="servicos.html" data-i18n="home.btn.services">Conheça os serviços</a>
-            <a class="btn" href="sobre.html" data-i18n="home.btn.about">Sobre o projeto</a>
+          <h1 id="hero-title" class="hero__title reveal" data-i18n="lp.hero.title">Menos desperdício.<br><span class="accent">Mais eficiência.</span></h1>
+          <p class="hero__lead reveal" data-i18n="lp.hero.lead">Transforme dados de consumo em decisões inteligentes para reduzir custos e construir uma operação mais sustentável.</p>
+          <div class="hero__ctas reveal">
+            <a class="btn btn--primary btn--lg" href="#contato" data-demo>
+              <span data-i18n="lp.cta.demo">Solicitar demonstração</span>
+              <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg>
+            </a>
+            <a class="btn btn--ghost btn--lg" href="#solucao" data-i18n="lp.hero.secondary">Conhecer a plataforma</a>
           </div>
+          <ul class="hero__points reveal">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><span data-i18n="lp.hero.p1">Energia, água e custos</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><span data-i18n="lp.hero.p2">Indicadores ambientais</span></li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check" /></svg><span data-i18n="lp.hero.p3">Feito para PMEs industriais</span></li>
+          </ul>
         </div>
 
-        <!-- Painel decorativo: uma prévia estilizada do dashboard do
-             app, feita só em HTML/CSS (sem imagem/print real). -->
-        <div class="hero-mock" aria-hidden="true">
-          <div class="mock-head">
-            <strong>Dashboard</strong>
-            <div class="mock-dots"><span></span><span></span><span></span></div>
+        <!-- Prévia do painel (dados fictícios, só para ilustrar) -->
+        <figure class="hero__visual reveal">
+          <div class="dash" aria-hidden="true">
+            <div class="dash__bar">
+              <span class="dash__dots"><i></i><i></i><i></i></span>
+              <span class="dash__title" data-i18n="lp.dash.title">Visão geral · Unidade exemplo</span>
+              <span class="tag tag--muted" data-i18n="lp.dash.illustrative">Dados ilustrativos</span>
+            </div>
+            <div class="dash__body">
+              <div class="kpis">
+                <div class="kpi">
+                  <span class="kpi__label"><svg class="icon" aria-hidden="true"><use href="#i-bolt" /></svg><span data-i18n="lp.dash.energy">Energia</span></span>
+                  <strong class="kpi__value" data-i18n="lp.dash.energy.v">182,4 <small>MWh</small></strong>
+                  <span class="delta delta--down" data-i18n="lp.dash.energy.d">−9,5% vs. ano anterior</span>
+                </div>
+                <div class="kpi">
+                  <span class="kpi__label"><svg class="icon" aria-hidden="true"><use href="#i-wallet" /></svg><span data-i18n="lp.dash.cost">Custo operacional</span></span>
+                  <strong class="kpi__value" data-i18n="lp.dash.cost.v">R$ 148,9 <small>mil</small></strong>
+                  <span class="delta delta--down" data-i18n="lp.dash.cost.d">−3,8% vs. mês anterior</span>
+                </div>
+                <div class="kpi">
+                  <span class="kpi__label"><svg class="icon" aria-hidden="true"><use href="#i-cloud" /></svg><span data-i18n="lp.dash.co2">Emissões</span></span>
+                  <strong class="kpi__value" data-i18n="lp.dash.co2.v">24,1 <small>tCO₂e</small></strong>
+                  <span class="delta delta--down" data-i18n="lp.dash.co2.d">−6,0% vs. mês anterior</span>
+                </div>
+              </div>
+
+              <div class="chart">
+                <div class="chart__head">
+                  <span class="chart__title" data-i18n="lp.dash.trend">Tendência de consumo de energia · 12 meses</span>
+                  <span class="legend">
+                    <span class="legend__item"><i class="legend__swatch legend__swatch--cur"></i><span data-i18n="lp.dash.current">Atual</span></span>
+                    <span class="legend__item"><i class="legend__swatch legend__swatch--prev"></i><span data-i18n="lp.dash.previous">Ano anterior</span></span>
+                  </span>
+                </div>
+                <svg class="chart__svg" viewBox="0 0 320 120" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#10A06C" stop-opacity=".16" />
+                      <stop offset="1" stop-color="#10A06C" stop-opacity="0" />
+                    </linearGradient>
+                  </defs>
+                  <g class="chart__grid">
+                    <line x1="0" y1="20" x2="320" y2="20" /><line x1="0" y1="50" x2="320" y2="50" />
+                    <line x1="0" y1="80" x2="320" y2="80" /><line x1="0" y1="110" x2="320" y2="110" />
+                  </g>
+                  <path class="chart__prev" d="M0,19.5 C14.55,19.5 14.55,27.1 29.1,27.1 C43.65,27.1 43.65,17.6 58.2,17.6 C72.75,17.6 72.75,34.7 87.3,34.7 C101.85,34.7 101.85,30.9 116.4,30.9 C130.95,30.9 130.95,42.3 145.5,42.3 C160,42.3 160,38.5 174.5,38.5 C189.05,38.5 189.05,48 203.6,48 C218.15,48 218.15,44.2 232.7,44.2 C247.25,44.2 247.25,51.8 261.8,51.8 C276.35,51.8 276.35,48 290.9,48 C305.45,48 305.45,55.6 320,55.6" />
+                  <path class="chart__area" d="M0,34.7 C14.55,34.7 14.55,48 29.1,48 C43.65,48 43.65,30.9 58.2,30.9 C72.75,30.9 72.75,61.3 87.3,61.3 C101.85,61.3 101.85,55.6 116.4,55.6 C130.95,55.6 130.95,70.8 145.5,70.8 C160,70.8 160,65.1 174.5,65.1 C189.05,65.1 189.05,80.3 203.6,80.3 C218.15,80.3 218.15,76.5 232.7,76.5 C247.25,76.5 247.25,87.9 261.8,87.9 C276.35,87.9 276.35,84.1 290.9,84.1 C305.45,84.1 305.45,91.7 320,91.7 L320,120 L0,120 Z" />
+                  <path class="chart__line" pathLength="1" d="M0,34.7 C14.55,34.7 14.55,48 29.1,48 C43.65,48 43.65,30.9 58.2,30.9 C72.75,30.9 72.75,61.3 87.3,61.3 C101.85,61.3 101.85,55.6 116.4,55.6 C130.95,55.6 130.95,70.8 145.5,70.8 C160,70.8 160,65.1 174.5,65.1 C189.05,65.1 189.05,80.3 203.6,80.3 C218.15,80.3 218.15,76.5 232.7,76.5 C247.25,76.5 247.25,87.9 261.8,87.9 C276.35,87.9 276.35,84.1 290.9,84.1 C305.45,84.1 305.45,91.7 320,91.7" />
+                </svg>
+              </div>
+            </div>
           </div>
-          <div class="mock-kpis">
-            <div class="mock-kpi"><b data-i18n="home.mock.kpi1">4,8 t</b><span data-i18n="home.mock.kpi1.label">CO₂e / mês</span></div>
-            <div class="mock-kpi"><b data-i18n="home.mock.kpi2">0,48</b><span data-i18n="home.mock.kpi2.label">kg / unid.</span></div>
-            <div class="mock-kpi"><b>62%</b><span data-i18n="home.mock.kpi3.label">Plano concluído</span></div>
-          </div>
-          <div class="mock-bars">
-            <div class="mock-bar-track"><div class="mock-bar-fill" style="width:78%"></div></div>
-            <div class="mock-bar-track"><div class="mock-bar-fill" style="width:45%"></div></div>
-            <div class="mock-bar-track"><div class="mock-bar-fill" style="width:24%"></div></div>
-          </div>
+          <figcaption class="caption" data-i18n="lp.dash.caption">Prévia conceitual do painel. Todos os valores são ilustrativos.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ============ 3. BENEFÍCIOS ============ -->
+    <section class="section" id="beneficios" aria-labelledby="ben-title">
+      <div class="container">
+        <header class="section__head reveal">
+          <p class="eyebrow" data-i18n="lp.nav.benefits">Benefícios</p>
+          <h2 id="ben-title" class="section__title" data-i18n="lp.ben.title">Clareza sobre onde sua operação gasta mais do que deveria.</h2>
+        </header>
+        <div class="cards cards--3">
+          <article class="card reveal">
+            <span class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-search" /></svg></span>
+            <h3 class="card__title" data-i18n="lp.ben1.h">Identifique desperdícios</h3>
+            <p class="card__text" data-i18n="lp.ben1.p">Visualize padrões de consumo de energia e água e encontre pontos de perda que passam despercebidos no dia a dia.</p>
+          </article>
+          <article class="card reveal">
+            <span class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-coins" /></svg></span>
+            <h3 class="card__title" data-i18n="lp.ben2.h">Otimize custos operacionais</h3>
+            <p class="card__text" data-i18n="lp.ben2.p">Relacione consumo e despesas para priorizar as ações com maior potencial de economia para o seu negócio.</p>
+          </article>
+          <article class="card reveal">
+            <span class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-leaf" /></svg></span>
+            <h3 class="card__title" data-i18n="lp.ben3.h">Acompanhe seus indicadores ambientais</h3>
+            <p class="card__text" data-i18n="lp.ben3.p">Estime emissões de carbono e acompanhe a evolução da sua operação com dados organizados em um só lugar.</p>
+          </article>
         </div>
       </div>
     </section>
 
-    <section class="features" aria-labelledby="sec-problema">
+    <!-- ============ 4. COMO FUNCIONA ============ -->
+    <section class="section section--soft" id="como-funciona" aria-labelledby="how-title">
       <div class="container">
-        <h2 id="sec-problema" data-i18n="home.problem">O Problema</h2>
-        <div class="grid three">
-          <article class="card">
-            <h3 data-i18n="home.problem1.h">Emissões industriais</h3>
-            <p data-i18n="home.problem1.p">A indústria responde por parte relevante das emissões de CO₂. Falta continuidade e
-              padronização no monitoramento.</p>
+        <header class="section__head reveal">
+          <p class="eyebrow" data-i18n="lp.nav.how">Como funciona</p>
+          <h2 id="how-title" class="section__title" data-i18n="lp.how.title">Três passos, do dado à decisão.</h2>
+        </header>
+        <ol class="steps">
+          <li class="step reveal">
+            <span class="step__num">01</span>
+            <span class="step__icon"><svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg></span>
+            <h3 class="step__title" data-i18n="lp.how1.h">Registre seus dados</h3>
+            <p class="step__text" data-i18n="lp.how1.p">Informe o consumo de energia, água, combustíveis e a produção da sua unidade.</p>
+          </li>
+          <li class="step reveal">
+            <span class="step__num">02</span>
+            <span class="step__icon"><svg class="icon" aria-hidden="true"><use href="#i-bulb" /></svg></span>
+            <h3 class="step__title" data-i18n="lp.how2.h">Identifique oportunidades de melhoria</h3>
+            <p class="step__text" data-i18n="lp.how2.p">Compare períodos, encontre variações fora do padrão e veja onde agir primeiro.</p>
+          </li>
+          <li class="step reveal">
+            <span class="step__num">03</span>
+            <span class="step__icon"><svg class="icon" aria-hidden="true"><use href="#i-chart" /></svg></span>
+            <h3 class="step__title" data-i18n="lp.how3.h">Acompanhe seus resultados</h3>
+            <p class="step__text" data-i18n="lp.how3.p">Monitore indicadores de custo e de impacto ambiental mês a mês.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ 5. PRÉVIA DA PLATAFORMA ============ -->
+    <section class="section" id="solucao" aria-labelledby="sol-title">
+      <div class="container">
+        <header class="section__head section__head--center reveal">
+          <p class="eyebrow" data-i18n="lp.nav.solution">Solução</p>
+          <h2 id="sol-title" class="section__title" data-i18n="lp.sol.title">Um painel único para consumo, custos e impacto ambiental.</h2>
+          <p class="section__lead" data-i18n="lp.sol.lead">Esta é a proposta da plataforma que estamos desenvolvendo. Os recursos abaixo estão em construção.</p>
+        </header>
+
+        <figure class="platform reveal">
+          <div class="app" aria-hidden="true">
+            <aside class="app__side">
+              <span class="app__brand"><i class="app__logo"></i>EcoBrain.AI</span>
+              <span class="app__nav app__nav--active"><svg class="icon"><use href="#i-chart" /></svg><span data-i18n="lp.app.overview">Visão geral</span></span>
+              <span class="app__nav"><svg class="icon"><use href="#i-bolt" /></svg><span data-i18n="lp.dash.energy">Energia</span></span>
+              <span class="app__nav"><svg class="icon"><use href="#i-drop" /></svg><span data-i18n="lp.app.water">Água</span></span>
+              <span class="app__nav"><svg class="icon"><use href="#i-wallet" /></svg><span data-i18n="lp.app.costs">Custos</span></span>
+              <span class="app__nav"><svg class="icon"><use href="#i-cloud" /></svg><span data-i18n="lp.dash.co2">Emissões</span></span>
+              <span class="app__nav"><svg class="icon"><use href="#i-clipboard" /></svg><span data-i18n="lp.app.plan">Plano de ação</span></span>
+            </aside>
+
+            <div class="app__main">
+              <div class="app__top">
+                <div>
+                  <span class="app__crumb" data-i18n="lp.app.crumb">Unidade exemplo · Junho</span>
+                  <strong class="app__h" data-i18n="lp.app.overview">Visão geral</strong>
+                </div>
+                <span class="tag tag--muted" data-i18n="lp.dash.illustrative">Dados ilustrativos</span>
+              </div>
+
+              <div class="app__kpis">
+                <div class="kpi kpi--box">
+                  <span class="kpi__label"><svg class="icon"><use href="#i-bolt" /></svg><span data-i18n="lp.app.electricity">Energia elétrica</span></span>
+                  <strong class="kpi__value" data-i18n="lp.app.k1.v">188 <small>MWh</small></strong>
+                  <span class="delta delta--down" data-i18n="lp.app.k1.d">−8,3% vs. jun/2025</span>
+                </div>
+                <div class="kpi kpi--box">
+                  <span class="kpi__label"><svg class="icon"><use href="#i-drop" /></svg><span data-i18n="lp.app.water">Água</span></span>
+                  <strong class="kpi__value" data-i18n="lp.app.k2.v">1.240 <small>m³</small></strong>
+                  <span class="delta delta--down" data-i18n="lp.app.k2.d">−5,1% vs. jun/2025</span>
+                </div>
+                <div class="kpi kpi--box">
+                  <span class="kpi__label"><svg class="icon"><use href="#i-wallet" /></svg><span data-i18n="lp.app.opex">Despesas operacionais</span></span>
+                  <strong class="kpi__value" data-i18n="lp.app.k3.v">R$ 152,3 <small>mil</small></strong>
+                  <span class="delta delta--down" data-i18n="lp.app.k3.d">−2,7% vs. jun/2025</span>
+                </div>
+                <div class="kpi kpi--box">
+                  <span class="kpi__label"><svg class="icon"><use href="#i-cloud" /></svg><span data-i18n="lp.app.emissions">Emissões de carbono</span></span>
+                  <strong class="kpi__value" data-i18n="lp.app.k4.v">24,8 <small>tCO₂e</small></strong>
+                  <span class="delta delta--down" data-i18n="lp.app.k4.d">−7,9% vs. jun/2025</span>
+                </div>
+              </div>
+
+              <div class="app__grid">
+                <div class="panel panel--wide">
+                  <div class="panel__head">
+                    <span class="panel__title" data-i18n="lp.app.history">Comparativo histórico · Energia (MWh)</span>
+                    <span class="legend">
+                      <span class="legend__item"><i class="legend__swatch legend__swatch--prev"></i>2025</span>
+                      <span class="legend__item"><i class="legend__swatch legend__swatch--cur"></i>2026</span>
+                    </span>
+                  </div>
+                  <div class="bars">
+                    <div class="bars__group"><i style="--h:89%"></i><i class="cur" style="--h:73%"></i><span>Jan</span></div>
+                    <div class="bars__group"><i style="--h:80%"></i><i class="cur" style="--h:61%"></i><span data-i18n="lp.m.feb">Fev</span></div>
+                    <div class="bars__group"><i style="--h:95%"></i><i class="cur" style="--h:75%"></i><span>Mar</span></div>
+                    <div class="bars__group"><i style="--h:74%"></i><i class="cur" style="--h:58%"></i><span data-i18n="lp.m.apr">Abr</span></div>
+                    <div class="bars__group"><i style="--h:78%"></i><i class="cur" style="--h:54%"></i><span data-i18n="lp.m.may">Mai</span></div>
+                    <div class="bars__group"><i style="--h:69%"></i><i class="cur" style="--h:48%"></i><span>Jun</span></div>
+                  </div>
+                </div>
+
+                <div class="panel">
+                  <div class="panel__head">
+                    <span class="panel__title" data-i18n="lp.app.anomalies">Possíveis anomalias</span>
+                    <span class="count">2</span>
+                  </div>
+                  <ul class="alerts">
+                    <li class="alert">
+                      <i class="alert__dot alert__dot--warn"></i>
+                      <div><strong data-i18n="lp.app.a1.h">Consumo noturno acima do padrão</strong><span data-i18n="lp.app.a1.p">Energia · Linha 2 · +18% vs. média</span></div>
+                    </li>
+                    <li class="alert">
+                      <i class="alert__dot alert__dot--info"></i>
+                      <div><strong data-i18n="lp.app.a2.h">Pico de água no fim de semana</strong><span data-i18n="lp.app.a2.p">Água · Lavagem · +12% vs. média</span></div>
+                    </li>
+                  </ul>
+                </div>
+
+                <div class="panel">
+                  <div class="panel__head">
+                    <span class="panel__title" data-i18n="lp.app.plan.title">Plano de ação ambiental</span>
+                    <span class="count count--green">1/3</span>
+                  </div>
+                  <ul class="todo">
+                    <li class="todo__item todo__item--done"><i class="todo__box"><svg class="icon"><use href="#i-check" /></svg></i><span data-i18n="lp.app.t1">Corrigir vazamentos de ar comprimido</span></li>
+                    <li class="todo__item"><i class="todo__box"></i><span data-i18n="lp.app.t2">Ajustar horários de iluminação</span></li>
+                    <li class="todo__item"><i class="todo__box"></i><span data-i18n="lp.app.t3">Reaproveitar água da lavagem</span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </div>
+          <figcaption class="caption" data-i18n="lp.sol.caption">Prévia conceitual da plataforma em desenvolvimento. Dados ilustrativos.</figcaption>
+        </figure>
+
+        <ul class="features">
+          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-bolt" /></svg><span data-i18n="lp.app.electricity.f">Consumo de energia elétrica</span></li>
+          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-drop" /></svg><span data-i18n="lp.app.water.f">Consumo de água</span></li>
+          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-wallet" /></svg><span data-i18n="lp.app.opex">Despesas operacionais</span></li>
+          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-cloud" /></svg><span data-i18n="lp.app.emissions">Emissões de carbono</span></li>
+          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-history" /></svg><span data-i18n="lp.app.history.f">Comparativos históricos</span></li>
+          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-alert" /></svg><span data-i18n="lp.app.anomalies.f">Alertas de possíveis anomalias</span></li>
+          <li class="reveal"><svg class="icon" aria-hidden="true"><use href="#i-clipboard" /></svg><span data-i18n="lp.app.plan.f">Planos de ação ambiental</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ 6. PARA QUEM ============ -->
+    <section class="section section--soft" id="para-quem" aria-labelledby="aud-title">
+      <div class="container">
+        <header class="section__head reveal">
+          <p class="eyebrow" data-i18n="lp.aud.eyebrow">Para quem</p>
+          <h2 id="aud-title" class="section__title" data-i18n="lp.aud.title">Pensada para quem produz no Brasil.</h2>
+        </header>
+        <div class="cards cards--3">
+          <article class="card card--flat reveal">
+            <span class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-factory" /></svg></span>
+            <h3 class="card__title" data-i18n="lp.aud1.h">Indústrias</h3>
+            <p class="card__text" data-i18n="lp.aud1.p">Pequenas e médias plantas que querem controlar energia, água e custos sem depender de planilhas soltas.</p>
           </article>
-          <article class="card">
-            <h3 data-i18n="home.problem2.h">Pressão ESG</h3>
-            <p data-i18n="home.problem2.p">Clientes, investidores e governo exigem comprovação de resultados com dados
-              verificáveis.</p>
+          <article class="card card--flat reveal">
+            <span class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-gear" /></svg></span>
+            <h3 class="card__title" data-i18n="lp.aud2.h">Fabricantes</h3>
+            <p class="card__text" data-i18n="lp.aud2.p">Operações com linhas de produção que precisam enxergar o consumo por processo e por unidade produzida.</p>
           </article>
-          <article class="card">
-            <h3 data-i18n="home.problem3.h">Soluções caras</h3>
-            <p data-i18n="home.problem3.p">Consultorias são pontuais e onerosas. Falta uma ferramenta digital e contínua.</p>
+          <article class="card card--flat reveal">
+            <span class="card__icon"><svg class="icon" aria-hidden="true"><use href="#i-clipboard" /></svg></span>
+            <h3 class="card__title" data-i18n="lp.aud3.h">Consultorias ambientais</h3>
+            <p class="card__text" data-i18n="lp.aud3.p">Profissionais que acompanham vários clientes e precisam de indicadores organizados e comparáveis.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <section class="features alt" aria-labelledby="sec-solucao">
-      <div class="container">
-        <h2 id="sec-solucao" data-i18n="home.solution">Nossa Solução</h2>
-        <div class="grid three">
-          <article class="card">
-            <h3 data-i18n="home.solution1.h">Cálculo automático</h3>
-            <p data-i18n="home.solution1.p">Insira dados de máquinas, energia e produção. O sistema estima a pegada por
-              fonte/processo.</p>
-          </article>
-          <article class="card">
-            <h3 data-i18n="home.solution2.h">Tarefas personalizadas</h3>
-            <p data-i18n="home.solution2.p">Plano de ação com impacto estimado (tCO₂e), prazos e responsáveis.</p>
-          </article>
-          <article class="card">
-            <h3 data-i18n="home.solution3.h">Relatórios confiáveis</h3>
-            <p data-i18n="home.solution3.p">Indicadores e histórico com exportação em CSV para avaliações.</p>
-          </article>
+    <!-- ============ 7. CHAMADA FINAL + FORMULÁRIO ============ -->
+    <section class="cta" id="contato" aria-labelledby="cta-title">
+      <div class="container cta__grid">
+        <div class="cta__copy reveal">
+          <h2 id="cta-title" class="cta__title" data-i18n="lp.cta.title">Sua empresa pode produzir mais, desperdiçando menos.</h2>
+          <p class="cta__lead" data-i18n="lp.cta.lead">Conte um pouco sobre a sua operação e solicite uma demonstração da plataforma.</p>
+          <a class="btn btn--light btn--lg cta__btn" href="#nome" data-demo>
+            <span data-i18n="lp.cta.demo">Solicitar demonstração</span>
+            <svg class="icon" aria-hidden="true"><use href="#i-down" /></svg>
+          </a>
         </div>
-      </div>
-    </section>
 
-    <section class="impact" aria-labelledby="sec-impacto">
-      <div class="container">
-        <h2 id="sec-impacto" data-i18n="home.impact">Impacto Esperado</h2>
-        <div class="grid four">
-          <div class="metric"><strong data-i18n="home.impact1.v">−15% a −30%</strong><span data-i18n="home.impact1.l">CO₂ em 12–24 meses*</span></div>
-          <div class="metric"><strong data-i18n="home.impact2.v">−10% a −20%</strong><span data-i18n="home.impact2.l">Economia de energia*</span></div>
-          <div class="metric"><strong>100%</strong><span data-i18n="home.impact3.l">Relatórios confiáveis</span></div>
-          <div class="metric"><strong data-i18n="home.impact4.v">6–12 meses</strong><span data-i18n="home.impact4.l">Payback estimado*</span></div>
-        </div>
-        <p class="muted footnote" data-i18n="home.impact.note">*Estimativas indicativas; substituir por dados do piloto/regulamento quando
-          disponíveis.</p>
+        <form class="form reveal" id="demoForm" novalidate aria-labelledby="form-title">
+          <h3 class="form__title" id="form-title" data-i18n="lp.form.title">Solicitar demonstração</h3>
+          <div class="field">
+            <label for="nome" data-i18n="lp.form.name">Nome</label>
+            <input id="nome" name="nome" type="text" autocomplete="name" required minlength="3"
+              placeholder="Seu nome completo" data-i18n-attr="placeholder:lp.form.name.ph" />
+            <p class="field__error" id="nome-erro" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="empresa" data-i18n="lp.form.company">Empresa</label>
+            <input id="empresa" name="empresa" type="text" autocomplete="organization" required minlength="2"
+              placeholder="Nome da empresa" data-i18n-attr="placeholder:lp.form.company.ph" />
+            <p class="field__error" id="empresa-erro" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="email" data-i18n="lp.form.email">E-mail corporativo</label>
+            <input id="email" name="email" type="email" autocomplete="email" required
+              placeholder="voce@empresa.com.br" data-i18n-attr="placeholder:lp.form.email.ph" />
+            <p class="field__error" id="email-erro" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="telefone" data-i18n="lp.form.phone">Telefone</label>
+            <input id="telefone" name="telefone" type="tel" autocomplete="tel" inputmode="tel" required
+              placeholder="(00) 00000-0000" />
+            <p class="field__error" id="telefone-erro" aria-live="polite"></p>
+          </div>
+          <button class="btn btn--primary btn--lg btn--block" type="submit">
+            <span data-i18n="lp.cta.demo">Solicitar demonstração</span>
+          </button>
+          <p class="form__legal" data-i18n="lp.form.legal">Ao enviar, você concorda com a nossa <a href="privacidade.html">Política de privacidade</a>.</p>
+          <p class="form__status" id="formStatus" role="status" aria-live="polite" hidden></p>
+        </form>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer" role="contentinfo">
-    <div class="container footer-grid">
-      <div>
-        <strong>EcoBrain.AI</strong>
-        <p class="muted" data-i18n="footer.tagline">Startup Explorer — Projeto acadêmico</p>
-        <small class="muted">© <span id="year"></span> EcoBrain.AI. <span data-i18n="footer.rights">Todos os direitos reservados.</span></small>
+  <!-- ============ 8. RODAPÉ ============ -->
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__brand">
+        <a class="brand" href="#topo" aria-label="EcoBrain.AI — voltar ao topo" data-i18n-attr="aria-label:lp.brand.top">
+          <img src="assets/img/logo-96.png" alt="" width="28" height="28" class="brand__logo" loading="lazy" />
+          <span class="brand__name">EcoBrain<span class="brand__ai">.AI</span></span>
+        </a>
+        <p class="footer__tagline" data-i18n="lp.footer.tagline">Inteligência de consumo para uma indústria mais eficiente.</p>
       </div>
-      <div>
-        <p data-i18n="footer.lgpd"><strong>LGPD &amp; Ética</strong><br>
-          Este site é demonstrativo e não armazena dados sensíveis. No ambiente de produção, inserir Política de
-          Privacidade, Termos de Uso e Aviso de Cookies.</p>
-      </div>
-      <div>
-        <p data-i18n="footer.a11y"><strong>Acessibilidade</strong><br>
-          Ajuste o tamanho da fonte (A-/A+), ative o modo escuro, troque o idioma (EN/PT) e navegue por teclado (Tab/Shift+Tab).</p>
-      </div>
+      <nav class="footer__nav" aria-label="Links do rodapé" data-i18n-attr="aria-label:lp.footer.nav">
+        <a href="#contato" data-i18n="nav.contact">Contato</a>
+        <a href="privacidade.html" data-i18n="lp.footer.privacy">Política de privacidade</a>
+        <a href="termos.html" data-i18n="lp.footer.terms">Termos de uso</a>
+      </nav>
+      <p class="footer__copy">© <span id="ano">2026</span> EcoBrain.AI. <span data-i18n="footer.rights">Todos os direitos reservados.</span></p>
     </div>
   </footer>
 
   <script src="assets/js/i18n.js" defer></script>
-  <script src="assets/js/tema.js" defer></script>
-  <script src="assets/js/validar.js" defer></script>
-
+  <script src="assets/js/landing.js" defer></script>
 </body>
 
 </html>

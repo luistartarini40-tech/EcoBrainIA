@@ -14,6 +14,28 @@ a medir e reduzir suas emissões de gases de efeito estufa.
 2. Acesse o app pelo botão **"Entrar no App"** no menu, ou direto em
    `app/app.html`.
 
+## Landing page (index.html)
+
+A página inicial foi redesenhada como landing page de produto B2B
+(SaaS), com arquivos próprios que não interferem no app nem nas
+outras páginas:
+
+- `index.html` — estrutura: navegação, hero, benefícios, como funciona,
+  prévia da plataforma, público-alvo, chamada final com formulário e rodapé.
+- `assets/css/landing.css` — visual (cores, tipografia, responsivo, animações).
+- `assets/js/landing.js` — menu mobile, animações, validação do formulário.
+- `assets/fonts/` — fonte Inter hospedada no próprio site (licença OFL).
+- `privacidade.html` e `termos.html` — textos provisórios.
+
+Todos os números dos painéis são **ilustrativos** e estão sinalizados
+como tal na página.
+
+**Formulário de demonstração:** hoje ele valida os campos e salva os
+dados apenas no navegador de quem preencheu (a página avisa isso).
+Para receber as solicitações por e-mail, crie um formulário gratuito
+em um serviço como o Formspree e cole o endereço na constante
+`FORM_ENDPOINT` em `assets/js/landing.js`.
+
 ## Idiomas (Português / Inglês)
 
 O botão **EN/PT** no menu (site e app) troca todo o conteúdo entre
