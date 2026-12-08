@@ -41,16 +41,20 @@
     openGroup('gestao');
 
     EB_updateKPIs(); // kpis.js
-    // Antes disso só mostrava um alerta e deixava a pessoa na aba
-    // Dados, sem ver nada acontecer — agora já leva pra aba Tarefas,
-    // onde os grupos recomendados aparecem abertos.
+    // Até 3 ações destacadas, com explicação ligada aos números
+    // (tasks.js). Limpa filtros antigos que esconderiam as sugestões.
+    EB_showRecommendations(calc);
     EB_showTab('tarefas'); // ui.js
+    document.getElementById('recoPanel').focus();
   });
 
   // Botão "Calcular" (envio do formulário da aba Dados)
   document.getElementById('calcForm').addEventListener('submit', (e) => {
     e.preventDefault(); // não recarrega a página
-    if (EB_runCalculation({ context: 'calc' })) EB_updateKPIs(); // utils.js / kpis.js
+    if (EB_runCalculation({ context: 'calc' })) {
+      EB_clearRecommendations(); // sugestões antigas eram de outro cálculo (tasks.js)
+      EB_updateKPIs(); // kpis.js
+    }
   });
 
   // Qualquer mudança num campo do formulário: avisa que o resultado
@@ -63,13 +67,19 @@
 
   // Botão "Recalcular agora" do aviso de resultado desatualizado
   document.getElementById('staleCalc').addEventListener('click', () => {
-    if (EB_runCalculation({ context: 'calc' })) EB_updateKPIs();
+    if (EB_runCalculation({ context: 'calc' })) {
+      EB_clearRecommendations();
+      EB_updateKPIs();
+    }
   });
 
   // Qualquer checkbox de tarefa marcado/desmarcado também atualiza os KPIs
   // (além de salvar o estado, que já é feito em tasks.js/saveTasksState)
   document.addEventListener('change', (e) => {
-    if (e.target.matches('#taskAccordion input[type="checkbox"]')) EB_updateKPIs();
+    if (e.target.matches('#taskAccordion input[type="checkbox"]')) {
+      EB_updateKPIs();
+      EB_translateRecommendations(); // mostra "Concluída" nas sugestões marcadas
+    }
   });
 
   // Troca de idioma (botão EN/PT — ver ../assets/js/i18n.js): os
@@ -81,6 +91,7 @@
     EB_refreshErrors(); // utils.js — mensagens de erro visíveis no novo idioma
     EB_updateKPIs();  // kpis.js — progresso por área e resumo do plano
     applyTaskFilters(); // tasks.js — refaz a busca no novo idioma
+    EB_translateRecommendations(); // tasks.js — painel de ações sugeridas
   });
 
   // ---- Inicialização, executada uma vez ao carregar a página ----

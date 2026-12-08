@@ -222,9 +222,22 @@
         <p class="muted intro" data-i18n="app.tasks.intro">
           Marque cada tarefa conforme sua fábrica for aplicando — o progresso aparece no
           Dashboard. Prefere não decidir sozinho por onde começar? Na aba
-          <strong>Dados</strong>, o botão "Recomendar Tarefas" abre automaticamente os grupos
-          mais relevantes para o seu perfil de consumo.
+          <strong>Dados</strong>, o botão "Recomendar Tarefas" abre os grupos mais relevantes
+          para o seu perfil de consumo e destaca até três ações, com o motivo de cada uma.
         </p>
+
+        <!-- Ações sugeridas pelo botão "Recomendar Tarefas" (tasks.js →
+             EB_showRecommendations). Fica fora do filtro: mesmo com uma
+             busca antiga, as sugestões continuam visíveis. -->
+        <section id="recoPanel" class="card reco" tabindex="-1" aria-labelledby="reco-title" hidden>
+          <div class="reco-head">
+            <h2 id="reco-title" data-i18n="app.reco.title">Ações sugeridas para os seus dados</h2>
+            <button type="button" id="recoClose" class="btn ghost btn-sm" data-i18n="app.reco.close">Fechar</button>
+          </div>
+          <p class="muted reco-intro" id="recoIntro"></p>
+          <p class="notice reco-filter-note" id="recoFilterNote" hidden data-i18n="app.reco.filters">Os filtros de busca, área e custo foram limpos para mostrar as sugestões.</p>
+          <ol class="reco-list" id="recoList"></ol>
+        </section>
 
         <div class="card filter">
           <label class="filter-field">

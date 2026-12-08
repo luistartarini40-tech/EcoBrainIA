@@ -481,6 +481,7 @@ window.EB_fill = function (d) {
   });
 
   if (window.EB_setDemo) EB_setDemo(false); // um projeto salvo não é o exemplo
+  if (window.EB_clearRecommendations) EB_clearRecommendations(); // sugestões eram de outro projeto
   const ok = !!EB_runCalculation({ focus: true, context: 'open' });
   if (!ok) resetResults();
   EB_updateKPIs();
