@@ -56,7 +56,10 @@
       alert(EB_tr('Informe um nome de projeto.', 'Please enter a project name.'));
       return;
     }
-    const data = window.EB_collect(); // pega tudo que está na tela agora (utils.js)
+    // Mesma validação do "Calcular": não salva um projeto com valores
+    // inválidos (os erros aparecem na aba Dados).
+    if (!window.EB_runCalculation({ context: 'save' })) return;
+    const data = window.EB_collect(); // campos + tarefas + cálculo validado (utils.js)
     const store = readStore();
     store[name] = data;
     localStorage.setItem('eb_store', JSON.stringify(store));
@@ -72,8 +75,9 @@
     const name = listEl.value;
     const data = readStore()[name];
     if (!data) return; // placeholder "Selecione um projeto…" selecionado
-    window.EB_fill(data); // utils.js — preenche a tela com os dados salvos
-    window.EB_updateKPIs();
+    // utils.js — preenche a tela e recalcula; se algum valor salvo for
+    // inválido, mostra os erros em vez de um resultado enganoso.
+    window.EB_fill(data);
   }
 
   function removeSelected() {

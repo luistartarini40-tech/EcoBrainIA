@@ -283,6 +283,12 @@
     'app.report.quantity': 'Quantity',
     'app.report.factor': 'Factor',
     'app.report.summary': 'Plan Summary',
+    'app.stale': 'Your input data has changed. The results shown are from the last valid calculation.',
+    'app.stale.btn': 'Recalculate now',
+    'app.intensity.note': 'Enter production (units/month) to calculate it.',
+    'app.data.hint': 'Consumption fields are required — use 0 when there is no consumption. Production is optional, but without it the intensity per unit is unavailable.',
+    'app.report.production': 'Production (units/month)',
+    'app.report.intensity': 'Intensity (kg CO₂e/unit)',
   };
 
   const STORAGE_KEY = 'eb_lang';

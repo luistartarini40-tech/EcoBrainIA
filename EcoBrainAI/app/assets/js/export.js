@@ -24,24 +24,35 @@
   }
 
   window.EB_exportCSV = function () {
-    const data = window.EB_collect(true); // utils.js
+    // Mesma validação do "Calcular": com algum campo inválido, mostra
+    // os erros e não exporta. O CSV usa exatamente os valores
+    // validados e o resultado que acabaram de aparecer na tela.
+    const run = window.EB_runCalculation({ context: 'export' }); // utils.js
+    if (!run) return;
+    const v = run.values;
+    const r = run.result;
+    const data = window.EB_collect(); // nome do projeto + tarefas
+    const num = (n, d) => n.toFixed(d); // mesmo arredondamento da tela
 
     // O CSV sai no idioma escolhido (EB_tr vem de i18n.js)
     const t = EB_tr;
     const rows = [
       [t('Campo', 'Field'), t('Valor', 'Value')],
       [t('Projeto', 'Project'), data.projectName],
-      [t('Produção (unid/mês)', 'Production (units/month)'), data.production],
-      [t('Eletricidade (kWh)', 'Electricity (kWh)'), data.electricity],
-      [t('Gás Natural (m3)', 'Natural Gas (m3)'), data.gas],
-      ['Diesel (L)', data.diesel],
-      [t('FE Eletricidade (kgCO2e/kWh)', 'EF Electricity (kgCO2e/kWh)'), data.fe_electricity],
-      [t('FE Gás (kgCO2e/m3)', 'EF Gas (kgCO2e/m3)'), data.fe_gas],
-      [t('FE Diesel (kgCO2e/L)', 'EF Diesel (kgCO2e/L)'), data.fe_diesel],
-      [t('CO2e total (kg)', 'Total CO2e (kg)'), data.calc.total_kg],
-      [t('Escopo 1 (kg)', 'Scope 1 (kg)'), data.calc.scope1_kg],
-      [t('Escopo 2 (kg)', 'Scope 2 (kg)'), data.calc.scope2_kg],
-      [t('Intensidade (kg/unid)', 'Intensity (kg/unit)'), data.calc.intensity],
+      [t('Produção (unid/mês)', 'Production (units/month)'), v.production === null ? t('Não informada', 'Not provided') : v.production],
+      [t('Eletricidade (kWh)', 'Electricity (kWh)'), v.electricity],
+      [t('Gás Natural (m3)', 'Natural Gas (m3)'), v.gas],
+      ['Diesel (L)', v.diesel],
+      [t('FE Eletricidade (kgCO2e/kWh)', 'EF Electricity (kgCO2e/kWh)'), v.fe_electricity],
+      [t('FE Gás (kgCO2e/m3)', 'EF Gas (kgCO2e/m3)'), v.fe_gas],
+      [t('FE Diesel (kgCO2e/L)', 'EF Diesel (kgCO2e/L)'), v.fe_diesel],
+      [t('CO2e eletricidade (kg)', 'Electricity CO2e (kg)'), num(r.ele_kg, 2)],
+      [t('CO2e gás natural (kg)', 'Natural gas CO2e (kg)'), num(r.gas_kg, 2)],
+      [t('CO2e diesel (kg)', 'Diesel CO2e (kg)'), num(r.diesel_kg, 2)],
+      [t('CO2e total (kg)', 'Total CO2e (kg)'), num(r.total_kg, 2)],
+      [t('Escopo 1 (kg)', 'Scope 1 (kg)'), num(r.scope1_kg, 2)],
+      [t('Escopo 2 (kg)', 'Scope 2 (kg)'), num(r.scope2_kg, 2)],
+      [t('Intensidade (kg/unid)', 'Intensity (kg/unit)'), r.intensity === null ? t('Intensidade indisponível', 'Intensity unavailable') : num(r.intensity, 3)],
       [t('Tarefas concluídas (%)', 'Tasks completed (%)'), data.tasksProgress.overall + '%'],
       ['----', '----'],
       [t('Tarefas', 'Tasks'), 'Status'],
@@ -61,8 +72,10 @@
   };
 
   window.EB_exportPDF = function () {
-    // Garante que os dados na tela estão atualizados antes de imprimir.
-    if (window.EB_collect) window.EB_collect(true);
+    // Valida e recalcula antes de imprimir: o PDF mostra exatamente
+    // os valores validados (e nada é impresso se houver erro).
+    if (!window.EB_runCalculation({ context: 'export' })) return;
+    window.EB_updateKPIs(); // resumo de tarefas do relatório em dia
     window.print();
   };
 

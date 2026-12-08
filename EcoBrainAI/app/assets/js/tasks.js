@@ -169,16 +169,19 @@ function translateTasks() {
 }
 
 /**
- * saveTasksState() — grava o estado atual (todos os campos +
- * checkboxes) no localStorage, sob o nome do projeto atual.
- * Só salva se já existir um nome de projeto preenchido, para não
- * criar entradas "sem nome" no banco local.
+ * saveTasksState() — grava as tarefas marcadas no projeto salvo
+ * com o nome atual (localStorage).
  */
 function saveTasksState() {
+  // Só atualiza as TAREFAS de um projeto que já foi salvo pelo botão
+  // "Salvar" (que valida os dados). Antes, marcar uma tarefa gravava
+  // também os campos do formulário sem validação — dava para salvar
+  // um projeto com consumo negativo sem perceber.
   const data = EB_collect(); // utils.js
   const store = JSON.parse(localStorage.getItem('eb_store') || '{}');
-  if (data.projectName) {
-    store[data.projectName] = data;
+  if (data.projectName && store[data.projectName]) {
+    store[data.projectName].tasks = data.tasks;
+    store[data.projectName].tasksProgress = data.tasksProgress;
     localStorage.setItem('eb_store', JSON.stringify(store));
   }
   EB_updateKPIs(); // kpis.js — atualiza indicadores E os contadores dos grupos

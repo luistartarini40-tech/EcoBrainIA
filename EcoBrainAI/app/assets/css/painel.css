@@ -9,6 +9,9 @@
 /* ---- Dashboard: KPIs ---- */
 .kpi strong { display: block; font-size: 1.6rem; color: var(--color-primary-dark); }
 html.dark .kpi strong { color: var(--color-primary); }
+/* Explicação embaixo do KPI (ex.: "Informe a produção...") */
+.kpi-note { display: block; margin-top: var(--space-1); font-size: 0.8rem; color: var(--color-text-muted); }
+.kpi-note[hidden] { display: none; }
 
 /* ---- Barras "Fontes de Emissão" ---- */
 .bars { display: flex; flex-direction: column; gap: var(--space-4); }
@@ -174,6 +177,17 @@ table.report th, table.report td {
 }
 table.report thead th { color: var(--color-text-muted); font-weight: 600; }
 table.report tfoot th { border-top: 2px solid var(--color-border); border-bottom: none; }
+
+/* Resumo do relatório: total, escopos, produção e intensidade */
+.report-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+.report-summary div { min-width: 0; }
+.report-summary dt { font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 0.15rem; }
+.report-summary dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
 #reportTasks { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 

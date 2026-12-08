@@ -78,13 +78,20 @@
     </aside>
 
     <section class="content">
+      <!-- Aparece quando os dados de entrada mudam depois do último
+           cálculo: deixa claro que os números na tela ainda são do
+           cálculo anterior (ver EB_markDirty em utils.js). -->
+      <div id="staleNotice" class="notice notice--warn" role="status" hidden>
+        <span data-i18n="app.stale">Os dados de entrada mudaram. Os resultados mostrados são do último cálculo válido.</span>
+        <button type="button" id="staleCalc" class="btn ghost btn-sm" data-i18n="app.stale.btn">Recalcular agora</button>
+      </div>
 
       <!-- ===== ABA: DASHBOARD ===== -->
       <section id="tab-dashboard" class="tab active" aria-labelledby="h-dashboard">
         <h1 id="h-dashboard">Dashboard</h1>
         <div class="grid three">
           <div class="card kpi"><span class="label" data-i18n="app.kpi.total">CO₂e total (mês)</span><strong id="kpiTotal">0 t</strong></div>
-          <div class="card kpi"><span class="label" data-i18n="app.kpi.intensity">Intensidade (kg/unid.)</span><strong id="kpiIntensity">0</strong></div>
+          <div class="card kpi"><span class="label" data-i18n="app.kpi.intensity">Intensidade (kg/unid.)</span><strong id="kpiIntensity">0</strong><small id="kpiIntensityNote" class="kpi-note" hidden data-i18n="app.intensity.note">Informe a produção (unidades/mês) para calcular.</small></div>
           <div class="card kpi"><span class="label" data-i18n="app.kpi.tasks">Tarefas concluídas</span><strong id="kpiTasks">0%</strong></div>
         </div>
         <div class="grid two">
@@ -114,29 +121,39 @@
       <!-- ===== ABA: DADOS DE ENTRADA ===== -->
       <section id="tab-dados" class="tab" aria-labelledby="h-dados">
         <h1 id="h-dados" data-i18n="app.data.h">Dados de Entrada</h1>
-        <form id="calcForm" class="card">
+        <form id="calcForm" class="card" novalidate>
+          <p class="muted form-hint" data-i18n="app.data.hint">Os campos de consumo são obrigatórios — use 0 quando não houver consumo. A produção é opcional, mas sem ela a intensidade por unidade fica indisponível.</p>
           <div class="grid two">
             <label><span data-i18n="app.data.name">Nome do projeto</span>
-              <input type="text" id="projectName" placeholder="Ex.: EcoBrain – Fábrica Alpha 2025" data-i18n-attr="placeholder:app.data.name.ph" required />
+              <input type="text" id="projectName" placeholder="Ex.: EcoBrain – Fábrica Alpha 2025" data-i18n-attr="placeholder:app.data.name.ph" />
             </label>
             <label><span data-i18n="app.data.production">Produção (unidades/mês)</span>
-              <input type="number" id="production" min="0" step="1" value="10000" />
+              <input type="number" id="production" min="0" step="1" value="10000" inputmode="decimal" />
+              <small class="field-error" id="err-production" hidden></small>
             </label>
           </div>
           <div class="grid three">
-            <label><span data-i18n="app.data.electricity">Eletricidade (kWh)</span><input type="number" id="electricity" min="0" step="0.01" value="50000" /></label>
-            <label><span data-i18n="app.data.gas">Gás natural (m³)</span><input type="number" id="gas" min="0" step="0.01" value="10000" /></label>
-            <label>Diesel (L)<input type="number" id="diesel" min="0" step="0.01" value="2000" /></label>
+            <label><span data-i18n="app.data.electricity">Eletricidade (kWh)</span><input type="number" id="electricity" min="0" step="any" value="50000" inputmode="decimal" required />
+              <small class="field-error" id="err-electricity" hidden></small></label>
+            <label><span data-i18n="app.data.gas">Gás natural (m³)</span><input type="number" id="gas" min="0" step="any" value="10000" inputmode="decimal" required />
+              <small class="field-error" id="err-gas" hidden></small></label>
+            <label>Diesel (L)<input type="number" id="diesel" min="0" step="any" value="2000" inputmode="decimal" required />
+              <small class="field-error" id="err-diesel" hidden></small></label>
           </div>
           <details class="advanced">
             <summary data-i18n="app.data.factors">Fatores de emissão (editar)</summary>
             <div class="grid three">
-              <label><span data-i18n="app.data.fe.electricity">Eletricidade — kgCO₂e/kWh</span><input type="number" id="fe_electricity" step="0.0001" value="0.085" /></label>
-              <label><span data-i18n="app.data.fe.gas">Gás natural — kgCO₂e/m³</span><input type="number" id="fe_gas" step="0.0001" value="1.9" /></label>
-              <label>Diesel — kgCO₂e/L<input type="number" id="fe_diesel" step="0.0001" value="2.68" /></label>
+              <label><span data-i18n="app.data.fe.electricity">Eletricidade — kgCO₂e/kWh</span><input type="number" id="fe_electricity" min="0" step="any" value="0.085" inputmode="decimal" required />
+                <small class="field-error" id="err-fe_electricity" hidden></small></label>
+              <label><span data-i18n="app.data.fe.gas">Gás natural — kgCO₂e/m³</span><input type="number" id="fe_gas" min="0" step="any" value="1.9" inputmode="decimal" required />
+                <small class="field-error" id="err-fe_gas" hidden></small></label>
+              <label>Diesel — kgCO₂e/L<input type="number" id="fe_diesel" min="0" step="any" value="2.68" inputmode="decimal" required />
+                <small class="field-error" id="err-fe_diesel" hidden></small></label>
             </div>
             <p class="muted footnote" data-i18n="app.data.factors.note">Valores ilustrativos. Substitua pelos fatores oficiais (ex.: GHG Protocol, MCTI/SEEG) antes de usar com um cliente real.</p>
           </details>
+          <!-- Resumo dos erros (preenchido por showErrors em utils.js) -->
+          <div id="formErrors" class="notice notice--error" role="alert" tabindex="-1" hidden></div>
           <div class="form-actions">
             <button type="submit" class="btn primary" data-i18n="app.data.calc">Calcular</button>
             <button type="button" id="recomendar" class="btn" data-i18n="app.data.recommend">Recomendar Tarefas</button>
@@ -205,6 +222,15 @@
           <button id="exportPdf" class="btn" data-i18n="app.report.pdf">🖨️ Exportar / Imprimir PDF</button>
         </div>
 
+        <div class="card">
+          <dl class="report-summary">
+            <div><dt data-i18n="app.kpi.total">CO₂e total (mês)</dt><dd id="sumTotal">—</dd></div>
+            <div><dt data-i18n="app.scope1">Escopo 1 (combustíveis)</dt><dd id="sumScope1">—</dd></div>
+            <div><dt data-i18n="app.scope2">Escopo 2 (eletricidade)</dt><dd id="sumScope2">—</dd></div>
+            <div><dt data-i18n="app.report.production">Produção (unidades/mês)</dt><dd id="sumProduction">—</dd></div>
+            <div><dt data-i18n="app.report.intensity">Intensidade (kg CO₂e/unid.)</dt><dd id="sumIntensity">—</dd></div>
+          </dl>
+        </div>
         <div class="card">
           <table class="report">
             <thead>
