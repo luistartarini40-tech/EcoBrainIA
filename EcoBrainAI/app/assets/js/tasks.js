@@ -169,16 +169,19 @@ function translateTasks() {
 }
 
 /**
- * saveTasksState() — grava o estado atual (todos os campos +
- * checkboxes) no localStorage, sob o nome do projeto atual.
- * Só salva se já existir um nome de projeto preenchido, para não
- * criar entradas "sem nome" no banco local.
+ * saveTasksState() — grava as tarefas marcadas no projeto salvo
+ * com o nome atual (localStorage).
  */
 function saveTasksState() {
+  // Só atualiza as TAREFAS de um projeto que já foi salvo pelo botão
+  // "Salvar" (que valida os dados). Antes, marcar uma tarefa gravava
+  // também os campos do formulário sem validação — dava para salvar
+  // um projeto com consumo negativo sem perceber.
   const data = EB_collect(); // utils.js
   const store = JSON.parse(localStorage.getItem('eb_store') || '{}');
-  if (data.projectName) {
-    store[data.projectName] = data;
+  if (data.projectName && store[data.projectName]) {
+    store[data.projectName].tasks = data.tasks;
+    store[data.projectName].tasksProgress = data.tasksProgress;
     localStorage.setItem('eb_store', JSON.stringify(store));
   }
   EB_updateKPIs(); // kpis.js — atualiza indicadores E os contadores dos grupos
@@ -204,7 +207,7 @@ function applyTaskFilters() {
     let anyVisible = false;
 
     g.querySelectorAll('.task-item').forEach((it) => {
-      const text = it.innerText.toLowerCase();
+      const text = it.querySelector('label').innerText.toLowerCase(); // só o nome da tarefa
       const visible = matchArea && matchLevel && (!q || text.includes(q));
       it.style.display = visible ? '' : 'none';
       if (visible) anyVisible = true;
@@ -226,3 +229,199 @@ document.getElementById('clearDone').addEventListener('click', () => {
   saveTasksState();
   applyTaskFilters();
 });
+
+/* ============================================================
+   RECOMENDAÇÕES — até 3 ações explicadas a partir dos dados
+   ------------------------------------------------------------
+   Usa as MESMAS regras que abrem os grupos no botão "Recomendar
+   Tarefas" (main.js):
+     - eletricidade > 40% do total → grupo Energia
+     - há emissões de gás natural  → grupo Processo
+     - há emissões de diesel       → grupo Manutenção
+     - Gestão vale para qualquer perfil
+   Para cada regra que se aplica, escolhemos tarefas do checklist
+   que já existe, começando pela fonte com maior participação no
+   total. Tarefas já concluídas são puladas (e continuam marcadas).
+   O app NÃO estima economia: não há dados para isso.
+   ============================================================ */
+
+// Texto da explicação: recebe {pct, kg} da fonte e devolve { pt, en }
+const RECO_RULES = [
+  {
+    key: 'gas', kg: 'gas_kg', applies: (r) => r.gas_kg > 0,
+    tasks: [
+      { id: 'task_processo_0', why: (d) => ({
+        pt: `O gás natural responde por ${d.pct} das emissões estimadas (${d.kg} kg CO₂e). Na indústria, ele costuma ser queimado em fornos, estufas e caldeiras — por isso revisar os ciclos térmicos é um bom ponto de partida.`,
+        en: `Natural gas accounts for ${d.pct} of estimated emissions (${d.kg} kg CO₂e). In industry it is usually burned in furnaces, ovens and boilers — so reviewing thermal cycles is a good place to start.` }) },
+      { id: 'task_processo_1', why: (d) => ({
+        pt: `O gás natural responde por ${d.pct} das emissões estimadas (${d.kg} kg CO₂e). Aproveitar o calor da exaustão de fornos e caldeiras é uma forma de atuar sobre essa fonte.`,
+        en: `Natural gas accounts for ${d.pct} of estimated emissions (${d.kg} kg CO₂e). Recovering exhaust heat from furnaces and boilers is one way to act on this source.` }) },
+    ],
+  },
+  {
+    key: 'ele', kg: 'ele_kg', applies: (r) => r.ele_kg > r.total_kg * 0.4,
+    tasks: [
+      { id: 'task_energia_0', why: (d) => ({
+        pt: `A eletricidade responde por ${d.pct} das emissões estimadas (${d.kg} kg CO₂e), mais de 40% do total. A iluminação é um uso de energia simples de revisar, por isso a troca por LED aparece primeiro.`,
+        en: `Electricity accounts for ${d.pct} of estimated emissions (${d.kg} kg CO₂e), more than 40% of the total. Lighting is a simple energy use to review, so switching to LED comes first.` }) },
+      { id: 'task_energia_3', why: (d) => ({
+        pt: `A eletricidade responde por ${d.pct} das emissões estimadas (${d.kg} kg CO₂e). Desligar automaticamente equipamentos em stand-by atua diretamente sobre essa fonte.`,
+        en: `Electricity accounts for ${d.pct} of estimated emissions (${d.kg} kg CO₂e). Automatically switching off equipment on standby acts directly on this source.` }) },
+    ],
+  },
+  {
+    key: 'diesel', kg: 'diesel_kg', applies: (r) => r.diesel_kg > 0,
+    tasks: [
+      { id: 'task_manutencao_0', why: (d) => ({
+        pt: `O diesel responde por ${d.pct} das emissões estimadas (${d.kg} kg CO₂e). Ele costuma alimentar geradores, empilhadeiras e outros motores a combustão — acompanhar o estado desses equipamentos é um primeiro passo.`,
+        en: `Diesel accounts for ${d.pct} of estimated emissions (${d.kg} kg CO₂e). It usually powers generators, forklifts and other combustion engines — monitoring the condition of this equipment is a first step.` }) },
+      { id: 'task_manutencao_2', why: (d) => ({
+        pt: `O diesel responde por ${d.pct} das emissões estimadas (${d.kg} kg CO₂e). Manter motores e bombas lubrificados e alinhados é uma ação ligada a essa fonte.`,
+        en: `Diesel accounts for ${d.pct} of estimated emissions (${d.kg} kg CO₂e). Keeping motors and pumps lubricated and aligned is an action tied to this source.` }) },
+    ],
+  },
+];
+const RECO_GESTAO = {
+  id: 'task_gestao_0', why: () => ({
+    pt: 'Para confirmar onde o consumo acontece de fato, medir por setor ajuda a validar estas prioridades com dados da sua própria planta.',
+    en: 'To confirm where consumption actually happens, metering by sector helps validate these priorities with data from your own plant.' }),
+};
+
+let lastReco = null; // { result, items } — refeito ao trocar o idioma
+
+function isDone(taskId) {
+  const c = document.getElementById(taskId);
+  return !!(c && c.checked);
+}
+
+/** Escolhe até 3 tarefas pendentes, da fonte com maior participação para a menor. */
+function pickRecommendations(r) {
+  if (!(r.total_kg > 0)) return [];
+  const rules = RECO_RULES.filter((rule) => rule.applies(r)).sort((a, b) => r[b.kg] - r[a.kg]);
+  const picked = [];
+  const queues = rules.map((rule) => rule.tasks.filter((t) => !isDone(t.id)).map((t) => ({ rule, task: t })));
+  // 1ª rodada: a primeira tarefa de cada fonte; 2ª rodada: a segunda...
+  for (let round = 0; round < 2 && picked.length < 3; round++) {
+    queues.forEach((q) => { if (q[round] && picked.length < 3) picked.push(q[round]); });
+  }
+  if (picked.length < 3 && !isDone(RECO_GESTAO.id)) picked.push({ rule: null, task: RECO_GESTAO });
+  return picked;
+}
+
+function groupOf(taskId) {
+  return TASK_GROUPS.find((g) => taskId.startsWith(`task_${g.id}_`));
+}
+
+function renderRecommendations() {
+  const panel = document.getElementById('recoPanel');
+  if (!lastReco) { panel.hidden = true; return; }
+  const { result: r, items } = lastReco;
+  const sh = EB_shares(r);
+
+  const intro = document.getElementById('recoIntro');
+  if (!(r.total_kg > 0)) {
+    intro.textContent = EB_tr(
+      'O cálculo atual não tem emissões (consumo ou fatores iguais a zero), então não há uma fonte para priorizar. O grupo Gestão foi aberto como ponto de partida.',
+      'The current calculation has no emissions (zero consumption or factors), so there is no source to prioritize. The Management group was opened as a starting point.');
+  } else if (!items.length) {
+    intro.textContent = EB_tr(
+      'As ações sugeridas para o seu perfil de consumo já estão concluídas. Os grupos relevantes continuam abertos na lista abaixo.',
+      'The actions suggested for your consumption profile are already completed. The relevant groups remain open in the list below.');
+  } else {
+    intro.textContent = EB_tr(
+      `Com base no último cálculo (${EB_fmt(r.total_kg, 0, 2)} kg CO₂e). Elas indicam por onde começar — o app não estima economia, porque não há dados para isso.`,
+      `Based on the latest calculation (${EB_fmt(r.total_kg, 0, 2)} kg CO₂e). They show where to start — the app does not estimate savings, as there is no data for that.`);
+  }
+
+  document.getElementById('recoList').innerHTML = items.map(({ rule, task }) => {
+    const g = groupOf(task.id);
+    const idx = Number(task.id.split('_').pop());
+    const d = rule ? { pct: EB_fmt(sh[rule.key], 1) + '%', kg: EB_fmt(r[rule.kg], 0, 2) } : {};
+    return `<li class="reco-item">
+        <div class="reco-item-head">
+          <strong>${pick(g.items[idx])}</strong>
+          ${isDone(task.id) ? `<span class="reco-done">✓ ${EB_tr('Concluída', 'Done')}</span>` : ''}
+          <span class="level-badge level-${g.level}">${pick(g.title)} · ${pick(LEVEL_LABELS[g.level])}</span>
+        </div>
+        <p>${pick(task.why(d))}</p>
+        <button type="button" class="btn ghost btn-sm" data-goto="${task.id}">${EB_tr('Ver na lista', 'Show in list')}</button>
+      </li>`;
+  }).join('');
+  panel.hidden = false;
+}
+
+/** Marca as tarefas sugeridas no checklist (selo "Sugerida"). */
+function highlightSuggested(ids) {
+  document.querySelectorAll('#taskAccordion .task-item').forEach((it) => {
+    it.classList.remove('is-suggested');
+    const badge = it.querySelector('.reco-badge');
+    if (badge) badge.remove();
+  });
+  ids.forEach((id) => {
+    const input = document.getElementById(id);
+    if (!input) return;
+    const item = input.closest('.task-item');
+    item.classList.add('is-suggested');
+    const badge = document.createElement('span');
+    badge.className = 'reco-badge';
+    badge.textContent = EB_tr('Sugerida', 'Suggested');
+    item.appendChild(badge);
+  });
+}
+
+/**
+ * EB_showRecommendations(result) — chamada pelo botão "Recomendar
+ * Tarefas" depois do cálculo validado. Limpa filtros antigos (que
+ * poderiam esconder as sugestões), mostra o painel e destaca as
+ * tarefas no checklist. Não altera nenhuma tarefa concluída.
+ */
+window.EB_showRecommendations = function (result) {
+  const items = pickRecommendations(result);
+  lastReco = { result, items };
+
+  const search = document.getElementById('taskSearch');
+  const area = document.getElementById('taskArea');
+  const level = document.getElementById('taskLevel');
+  const hadFilters = !!(search.value || area.value || level.value);
+  search.value = ''; area.value = ''; level.value = '';
+  applyTaskFilters();
+  document.getElementById('recoFilterNote').hidden = !hadFilters;
+
+  // Garante que o grupo de cada sugestão está aberto
+  items.forEach(({ task }) => {
+    const g = document.getElementById(task.id).closest('.group');
+    g.classList.add('open');
+    g.querySelector('.toggle').setAttribute('aria-expanded', 'true');
+  });
+
+  highlightSuggested(items.map(({ task }) => task.id));
+  renderRecommendations();
+};
+
+/** Some com o painel e os destaques (novo cálculo, novo projeto...). */
+window.EB_clearRecommendations = function () {
+  lastReco = null;
+  highlightSuggested([]);
+  document.getElementById('recoPanel').hidden = true;
+  document.getElementById('recoFilterNote').hidden = true;
+};
+
+/** Troca de idioma: refaz textos do painel e dos selos. */
+window.EB_translateRecommendations = function () {
+  if (!lastReco) return;
+  highlightSuggested(lastReco.items.map(({ task }) => task.id));
+  renderRecommendations();
+};
+
+// "Ver na lista": rola até a tarefa e coloca o foco no checkbox
+document.getElementById('recoList').addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-goto]');
+  if (!btn) return;
+  const input = document.getElementById(btn.dataset.goto);
+  const item = input.closest('.task-item');
+  item.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  input.focus({ preventScroll: true });
+  item.classList.add('flash');
+  setTimeout(() => item.classList.remove('flash'), 1600);
+});
+document.getElementById('recoClose').addEventListener('click', () => window.EB_clearRecommendations());

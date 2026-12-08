@@ -78,30 +78,60 @@
     </aside>
 
     <section class="content">
+      <!-- Aviso de exemplo: o app abre com dados fictícios para a pessoa
+           ver como funciona. Some quando ela começa com os próprios
+           dados, abre um projeto ou altera o consumo (ver demo.js). -->
+      <div id="demoBanner" class="notice notice--demo" role="note">
+        <span><strong data-i18n="app.demo.label">Dados de demonstração</strong> —
+          <span data-i18n="app.demo.text">os resultados vêm de um exemplo fictício: 50.000 kWh de eletricidade, 10.000 m³ de gás natural, 2.000 L de diesel e 10.000 unidades produzidas no mês, com fatores de emissão ilustrativos (total: 28,61 t CO₂e).</span></span>
+        <button type="button" id="startOwn" class="btn primary btn-sm" data-i18n="app.demo.start">Começar com meus dados</button>
+      </div>
+
+      <!-- Estado vazio: ainda não há cálculo na tela -->
+      <div id="emptyNotice" class="notice" role="status" hidden>
+        <span data-i18n="app.empty.text">Nenhum cálculo ainda. Preencha os dados de entrada e clique em Calcular.</span>
+        <button type="button" id="goData" class="btn primary btn-sm" data-i18n="app.empty.go">Preencher dados</button>
+        <button type="button" id="loadDemo" class="btn ghost btn-sm" data-i18n="app.empty.demo">Ver exemplo</button>
+      </div>
+
+      <!-- Aparece quando os dados de entrada mudam depois do último
+           cálculo: deixa claro que os números na tela ainda são do
+           cálculo anterior (ver EB_markDirty em utils.js). -->
+      <div id="staleNotice" class="notice notice--warn" role="status" hidden>
+        <span data-i18n="app.stale">Os dados de entrada mudaram. Os resultados mostrados são do último cálculo válido.</span>
+        <button type="button" id="staleCalc" class="btn ghost btn-sm" data-i18n="app.stale.btn">Recalcular agora</button>
+      </div>
 
       <!-- ===== ABA: DASHBOARD ===== -->
       <section id="tab-dashboard" class="tab active" aria-labelledby="h-dashboard">
         <h1 id="h-dashboard">Dashboard</h1>
         <div class="grid three">
           <div class="card kpi"><span class="label" data-i18n="app.kpi.total">CO₂e total (mês)</span><strong id="kpiTotal">0 t</strong></div>
-          <div class="card kpi"><span class="label" data-i18n="app.kpi.intensity">Intensidade (kg/unid.)</span><strong id="kpiIntensity">0</strong></div>
+          <div class="card kpi"><span class="label" data-i18n="app.kpi.intensity">Intensidade (kg/unid.)</span><strong id="kpiIntensity">0</strong><small id="kpiIntensityNote" class="kpi-note" hidden data-i18n="app.intensity.note">Informe a produção (unidades/mês) para calcular.</small></div>
           <div class="card kpi"><span class="label" data-i18n="app.kpi.tasks">Tarefas concluídas</span><strong id="kpiTasks">0%</strong></div>
         </div>
         <div class="grid two">
           <div class="card">
             <h2 data-i18n="app.sources">Fontes de Emissão</h2>
+            <!-- Cada barra = emissões da fonte ÷ emissões totais. O valor
+                 em kg CO₂e e o percentual ficam escritos ao lado, para
+                 que o gráfico possa ser lido sem depender da barra/cor. -->
             <div class="bars">
-              <div class="bar"><span data-i18n="app.electricity">Eletricidade</span>
-                <div class="bar-track"><div class="bar-fill" id="barEle"></div></div>
+              <div class="bar">
+                <div class="bar-head"><span data-i18n="app.electricity">Eletricidade</span><strong class="bar-value" id="valEle">—</strong></div>
+                <div class="bar-track" aria-hidden="true"><div class="bar-fill" id="barEle"></div></div>
               </div>
-              <div class="bar"><span data-i18n="app.gas">Gás Natural</span>
-                <div class="bar-track"><div class="bar-fill" id="barGas"></div></div>
+              <div class="bar">
+                <div class="bar-head"><span data-i18n="app.gas">Gás Natural</span><strong class="bar-value" id="valGas">—</strong></div>
+                <div class="bar-track" aria-hidden="true"><div class="bar-fill" id="barGas"></div></div>
               </div>
-              <div class="bar"><span>Diesel</span>
-                <div class="bar-track"><div class="bar-fill" id="barDiesel"></div></div>
+              <div class="bar">
+                <div class="bar-head"><span>Diesel</span><strong class="bar-value" id="valDiesel">—</strong></div>
+                <div class="bar-track" aria-hidden="true"><div class="bar-fill" id="barDiesel"></div></div>
               </div>
             </div>
-            <p class="muted footnote" data-i18n="app.sources.note">Participação relativa de cada fonte no total de emissões.</p>
+            <p class="muted footnote" data-i18n="app.sources.note">Participação de cada fonte no total de emissões (kg CO₂e e % do total).</p>
+            <p class="muted footnote" id="sourcesFactorNote" hidden data-i18n="app.sources.illustrative">Calculado com fatores de emissão ilustrativos.</p>
           </div>
           <div class="card">
             <h2 data-i18n="app.progress">Progresso do Plano</h2>
@@ -114,29 +144,71 @@
       <!-- ===== ABA: DADOS DE ENTRADA ===== -->
       <section id="tab-dados" class="tab" aria-labelledby="h-dados">
         <h1 id="h-dados" data-i18n="app.data.h">Dados de Entrada</h1>
-        <form id="calcForm" class="card">
+        <form id="calcForm" class="card" novalidate>
+          <p class="muted form-hint" data-i18n="app.data.hint">Os campos de consumo são obrigatórios — use 0 quando não houver consumo. A produção é opcional, mas sem ela a intensidade por unidade fica indisponível.</p>
           <div class="grid two">
             <label><span data-i18n="app.data.name">Nome do projeto</span>
-              <input type="text" id="projectName" placeholder="Ex.: EcoBrain – Fábrica Alpha 2025" data-i18n-attr="placeholder:app.data.name.ph" required />
+              <input type="text" id="projectName" placeholder="Ex.: EcoBrain – Fábrica Alpha 2025" data-i18n-attr="placeholder:app.data.name.ph" />
             </label>
+            <label><span data-i18n="app.data.month">Mês de referência (opcional)</span>
+              <input type="month" id="referenceMonth" placeholder="AAAA-MM" data-i18n-attr="placeholder:app.data.month.ph" />
+              <small class="field-error" id="err-referenceMonth" hidden></small>
+            </label>
+          </div>
+          <div class="grid two">
             <label><span data-i18n="app.data.production">Produção (unidades/mês)</span>
-              <input type="number" id="production" min="0" step="1" value="10000" />
+              <input type="number" id="production" min="0" step="1" value="10000" inputmode="decimal" />
+              <small class="field-error" id="err-production" hidden></small>
             </label>
           </div>
           <div class="grid three">
-            <label><span data-i18n="app.data.electricity">Eletricidade (kWh)</span><input type="number" id="electricity" min="0" step="0.01" value="50000" /></label>
-            <label><span data-i18n="app.data.gas">Gás natural (m³)</span><input type="number" id="gas" min="0" step="0.01" value="10000" /></label>
-            <label>Diesel (L)<input type="number" id="diesel" min="0" step="0.01" value="2000" /></label>
+            <label><span data-i18n="app.data.electricity">Eletricidade (kWh)</span><input type="number" id="electricity" min="0" step="any" value="50000" inputmode="decimal" required />
+              <small class="field-error" id="err-electricity" hidden></small></label>
+            <label><span data-i18n="app.data.gas">Gás natural (m³)</span><input type="number" id="gas" min="0" step="any" value="10000" inputmode="decimal" required />
+              <small class="field-error" id="err-gas" hidden></small></label>
+            <label>Diesel (L)<input type="number" id="diesel" min="0" step="any" value="2000" inputmode="decimal" required />
+              <small class="field-error" id="err-diesel" hidden></small></label>
           </div>
           <details class="advanced">
             <summary data-i18n="app.data.factors">Fatores de emissão (editar)</summary>
-            <div class="grid three">
-              <label><span data-i18n="app.data.fe.electricity">Eletricidade — kgCO₂e/kWh</span><input type="number" id="fe_electricity" step="0.0001" value="0.085" /></label>
-              <label><span data-i18n="app.data.fe.gas">Gás natural — kgCO₂e/m³</span><input type="number" id="fe_gas" step="0.0001" value="1.9" /></label>
-              <label>Diesel — kgCO₂e/L<input type="number" id="fe_diesel" step="0.0001" value="2.68" /></label>
+            <p class="muted footnote" data-i18n="app.data.factors.note">Os valores padrão são ilustrativos e não têm fonte oficial. Ao usar um fator oficial (ex.: GHG Protocol, MCTI/SEEG), informe a fonte, o ano de referência e a região — eles aparecem no relatório.</p>
+            <!-- Um bloco por fator: valor + fonte, ano e região (opcionais).
+                 O texto .factor-meta embaixo resume a origem do fator. -->
+            <div class="factor-grid">
+              <fieldset class="factor">
+                <legend data-i18n="app.electricity">Eletricidade</legend>
+                <label><span data-i18n="app.data.fe.electricity">Eletricidade — kgCO₂e/kWh</span><input type="number" id="fe_electricity" min="0" step="any" value="0.085" inputmode="decimal" required />
+                  <small class="field-error" id="err-fe_electricity" hidden></small></label>
+                <label><span data-i18n="app.data.fe.source">Fonte (opcional)</span><input type="text" id="src_fe_electricity" maxlength="120" placeholder="Ex.: órgão ou publicação" data-i18n-attr="placeholder:app.data.fe.source.ph" /></label>
+                <label><span data-i18n="app.data.fe.year">Ano de referência</span><input type="number" id="year_fe_electricity" min="1900" max="2100" step="1" inputmode="numeric" placeholder="Ex.: 2024" data-i18n-attr="placeholder:app.data.fe.year.ph" />
+                  <small class="field-error" id="err-year_fe_electricity" hidden></small></label>
+                <label><span data-i18n="app.data.fe.region">Região</span><input type="text" id="region_fe_electricity" maxlength="80" placeholder="Ex.: Brasil" data-i18n-attr="placeholder:app.data.fe.region.ph" /></label>
+                <p class="factor-meta" id="meta_fe_electricity"></p>
+              </fieldset>
+              <fieldset class="factor">
+                <legend data-i18n="app.gas">Gás Natural</legend>
+                <label><span data-i18n="app.data.fe.gas">Gás natural — kgCO₂e/m³</span><input type="number" id="fe_gas" min="0" step="any" value="1.9" inputmode="decimal" required />
+                  <small class="field-error" id="err-fe_gas" hidden></small></label>
+                <label><span data-i18n="app.data.fe.source">Fonte (opcional)</span><input type="text" id="src_fe_gas" maxlength="120" placeholder="Ex.: órgão ou publicação" data-i18n-attr="placeholder:app.data.fe.source.ph" /></label>
+                <label><span data-i18n="app.data.fe.year">Ano de referência</span><input type="number" id="year_fe_gas" min="1900" max="2100" step="1" inputmode="numeric" placeholder="Ex.: 2024" data-i18n-attr="placeholder:app.data.fe.year.ph" />
+                  <small class="field-error" id="err-year_fe_gas" hidden></small></label>
+                <label><span data-i18n="app.data.fe.region">Região</span><input type="text" id="region_fe_gas" maxlength="80" placeholder="Ex.: Brasil" data-i18n-attr="placeholder:app.data.fe.region.ph" /></label>
+                <p class="factor-meta" id="meta_fe_gas"></p>
+              </fieldset>
+              <fieldset class="factor">
+                <legend>Diesel</legend>
+                <label>Diesel — kgCO₂e/L<input type="number" id="fe_diesel" min="0" step="any" value="2.68" inputmode="decimal" required />
+                  <small class="field-error" id="err-fe_diesel" hidden></small></label>
+                <label><span data-i18n="app.data.fe.source">Fonte (opcional)</span><input type="text" id="src_fe_diesel" maxlength="120" placeholder="Ex.: órgão ou publicação" data-i18n-attr="placeholder:app.data.fe.source.ph" /></label>
+                <label><span data-i18n="app.data.fe.year">Ano de referência</span><input type="number" id="year_fe_diesel" min="1900" max="2100" step="1" inputmode="numeric" placeholder="Ex.: 2024" data-i18n-attr="placeholder:app.data.fe.year.ph" />
+                  <small class="field-error" id="err-year_fe_diesel" hidden></small></label>
+                <label><span data-i18n="app.data.fe.region">Região</span><input type="text" id="region_fe_diesel" maxlength="80" placeholder="Ex.: Brasil" data-i18n-attr="placeholder:app.data.fe.region.ph" /></label>
+                <p class="factor-meta" id="meta_fe_diesel"></p>
+              </fieldset>
             </div>
-            <p class="muted footnote" data-i18n="app.data.factors.note">Valores ilustrativos. Substitua pelos fatores oficiais (ex.: GHG Protocol, MCTI/SEEG) antes de usar com um cliente real.</p>
           </details>
+          <!-- Resumo dos erros (preenchido por showErrors em utils.js) -->
+          <div id="formErrors" class="notice notice--error" role="alert" tabindex="-1" hidden></div>
           <div class="form-actions">
             <button type="submit" class="btn primary" data-i18n="app.data.calc">Calcular</button>
             <button type="button" id="recomendar" class="btn" data-i18n="app.data.recommend">Recomendar Tarefas</button>
@@ -156,9 +228,22 @@
         <p class="muted intro" data-i18n="app.tasks.intro">
           Marque cada tarefa conforme sua fábrica for aplicando — o progresso aparece no
           Dashboard. Prefere não decidir sozinho por onde começar? Na aba
-          <strong>Dados</strong>, o botão "Recomendar Tarefas" abre automaticamente os grupos
-          mais relevantes para o seu perfil de consumo.
+          <strong>Dados</strong>, o botão "Recomendar Tarefas" abre os grupos mais relevantes
+          para o seu perfil de consumo e destaca até três ações, com o motivo de cada uma.
         </p>
+
+        <!-- Ações sugeridas pelo botão "Recomendar Tarefas" (tasks.js →
+             EB_showRecommendations). Fica fora do filtro: mesmo com uma
+             busca antiga, as sugestões continuam visíveis. -->
+        <section id="recoPanel" class="card reco" tabindex="-1" aria-labelledby="reco-title" hidden>
+          <div class="reco-head">
+            <h2 id="reco-title" data-i18n="app.reco.title">Ações sugeridas para os seus dados</h2>
+            <button type="button" id="recoClose" class="btn ghost btn-sm" data-i18n="app.reco.close">Fechar</button>
+          </div>
+          <p class="muted reco-intro" id="recoIntro"></p>
+          <p class="notice reco-filter-note" id="recoFilterNote" hidden data-i18n="app.reco.filters">Os filtros de busca, área e custo foram limpos para mostrar as sugestões.</p>
+          <ol class="reco-list" id="recoList"></ol>
+        </section>
 
         <div class="card filter">
           <label class="filter-field">
@@ -205,8 +290,26 @@
           <button id="exportPdf" class="btn" data-i18n="app.report.pdf">🖨️ Exportar / Imprimir PDF</button>
         </div>
 
+        <div class="card report-head">
+          <p class="report-kicker" data-i18n="app.report.kicker">Relatório de emissões · EcoBrain.AI</p>
+          <dl class="report-meta">
+            <div><dt data-i18n="app.report.project">Projeto</dt><dd id="repProject">—</dd></div>
+            <div><dt data-i18n="app.report.month">Mês de referência</dt><dd id="repMonth">—</dd></div>
+            <div><dt data-i18n="app.report.origin">Origem dos dados</dt><dd id="repOrigin">—</dd></div>
+          </dl>
+        </div>
         <div class="card">
-          <table class="report">
+          <dl class="report-summary">
+            <div><dt data-i18n="app.kpi.total">CO₂e total (mês)</dt><dd id="sumTotal">—</dd></div>
+            <div><dt data-i18n="app.scope1">Escopo 1 (combustíveis)</dt><dd id="sumScope1">—</dd></div>
+            <div><dt data-i18n="app.scope2">Escopo 2 (eletricidade)</dt><dd id="sumScope2">—</dd></div>
+            <div><dt data-i18n="app.report.production">Produção (unidades/mês)</dt><dd id="sumProduction">—</dd></div>
+            <div><dt data-i18n="app.report.intensity">Intensidade (kg CO₂e/unid.)</dt><dd id="sumIntensity">—</dd></div>
+          </dl>
+        </div>
+        <div class="card">
+          <div class="table-wrap">
+          <table class="report" id="reportTable">
             <thead>
               <tr><th>Item</th><th data-i18n="app.report.quantity">Quantidade</th><th data-i18n="app.report.factor">Fator</th><th>CO₂e (kg)</th></tr>
             </thead>
@@ -215,6 +318,7 @@
               <tr><th colspan="3">Total</th><th id="reportTotal">0</th></tr>
             </tfoot>
           </table>
+          </div>
         </div>
         <div class="card">
           <h2 data-i18n="app.report.summary">Resumo do Plano</h2>
@@ -236,6 +340,7 @@
   <script src="assets/js/ui.js" defer></script>
   <script src="assets/js/kpis.js" defer></script>
   <script src="assets/js/tasks.js" defer></script>
+  <script src="assets/js/demo.js" defer></script>
   <script src="assets/js/main.js" defer></script>
 </body>
 

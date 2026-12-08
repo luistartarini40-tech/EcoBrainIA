@@ -74,4 +74,5 @@ html.dark {
   --color-border: #253730;
   --color-text: #eef5f1;
   --color-text-muted: #9fb3a9;
+  --color-danger: #f2877d;          /* vermelho mais claro: legível no fundo escuro */
 }

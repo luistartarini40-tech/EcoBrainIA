@@ -36,3 +36,76 @@ html.dark .advanced summary { color: var(--color-primary); }
   letter-spacing: 0.03em;
   margin-bottom: var(--space-1);
 }
+
+/* ---- Validação (ver utils.js → showErrors) ----
+   Cada campo com problema ganha borda vermelha (aria-invalid) e
+   uma mensagem logo abaixo; um resumo aparece acima dos botões. */
+.form-hint { font-size: 0.88rem; margin-bottom: var(--space-4); max-width: 75ch; }
+#calcForm input[aria-invalid="true"] {
+  border-color: var(--color-danger);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-danger) 18%, transparent);
+}
+.field-error {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-danger);
+}
+.field-error[hidden] { display: none; }
+
+/* Avisos (erro de validação, resultado desatualizado) */
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border);
+  font-size: 0.9rem;
+}
+.notice[hidden] { display: none; }
+.notice--error {
+  margin-top: var(--space-4);
+  border-color: color-mix(in srgb, var(--color-danger) 45%, transparent);
+  background: color-mix(in srgb, var(--color-danger) 9%, var(--color-surface));
+  color: var(--color-text);
+}
+.notice--warn {
+  margin-bottom: var(--space-5);
+  border-color: color-mix(in srgb, #d98b12 45%, transparent);
+  background: color-mix(in srgb, #d98b12 10%, var(--color-surface));
+}
+.notice--demo {
+  margin-bottom: var(--space-5);
+  border-color: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
+}
+.notice--demo strong { color: var(--color-text); }
+#emptyNotice { margin-bottom: var(--space-5); background: var(--color-bg-alt); }
+.notice > span { flex: 1 1 260px; }
+.btn-sm { padding: 0.4rem 0.8rem; font-size: 0.85rem; }
+
+/* ---- Fatores de emissão: um bloco por fator ----
+   valor + fonte/ano/região opcionais + texto com a origem do fator */
+.factor-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+.factor {
+  margin: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  min-width: 0;
+}
+.factor legend { font-weight: 700; padding: 0 var(--space-1); }
+.factor label { margin-bottom: var(--space-3); }
+.factor-meta { margin: 0; font-size: 0.8rem; color: var(--color-text-muted); }
+@media (max-width: 900px) {
+  .factor-grid { grid-template-columns: 1fr; }
+}

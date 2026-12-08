@@ -9,15 +9,25 @@
 /* ---- Dashboard: KPIs ---- */
 .kpi strong { display: block; font-size: 1.6rem; color: var(--color-primary-dark); }
 html.dark .kpi strong { color: var(--color-primary); }
+/* Explicação embaixo do KPI (ex.: "Informe a produção...") */
+.kpi-note { display: block; margin-top: var(--space-1); font-size: 0.8rem; color: var(--color-text-muted); }
+.kpi-note[hidden] { display: none; }
 
 /* ---- Barras "Fontes de Emissão" ---- */
 .bars { display: flex; flex-direction: column; gap: var(--space-4); }
-.bar span {
-  display: block;
-  font-size: 0.85rem;
-  color: var(--color-text-muted);
+/* Nome da fonte à esquerda; "19.000 kg CO₂e · 66,4%" à direita */
+.bar-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 var(--space-3);
   margin-bottom: var(--space-1);
 }
+.bar-head span { font-size: 0.85rem; color: var(--color-text-muted); }
+.bar-value { font-size: 0.85rem; font-variant-numeric: tabular-nums; color: var(--color-text); }
+.bars + .footnote { margin-top: var(--space-4); }
+.footnote + .footnote { margin-top: var(--space-1); }
 /* .bar-track = trilha cinza de fundo; .bar-fill = preenchimento
    verde cuja largura (width) o JS (utils.js, função calc()) ajusta
    conforme a participação de cada fonte no total de emissões. */
@@ -164,6 +174,56 @@ html.dark .level-badge.level-baixo { color: var(--color-primary); }
 .task-item input[type="checkbox"] { width: auto; margin-top: 0.3rem; }
 .task-item label { margin: 0; font-weight: 400; cursor: pointer; }
 
+/* ---- Ações sugeridas (botão "Recomendar Tarefas") ---- */
+.reco { border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border)); }
+.reco:focus { outline: none; }
+.reco:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.reco-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.reco-head h2 { margin: 0; font-size: 1.25rem; }
+.reco-intro { margin: var(--space-3) 0 0; font-size: 0.9rem; max-width: 75ch; }
+.reco-filter-note { margin-top: var(--space-3); background: var(--color-bg-alt); font-size: 0.85rem; }
+.reco-list { list-style: none; padding: 0; margin: var(--space-4) 0 0; display: grid; gap: var(--space-3); counter-reset: reco; }
+.reco-item {
+  counter-increment: reco;
+  position: relative;
+  padding: var(--space-4) var(--space-4) var(--space-4) 3.2rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-alt);
+}
+.reco-item::before {
+  content: counter(reco);
+  position: absolute; left: var(--space-4); top: var(--space-4);
+  width: 1.6rem; height: 1.6rem; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 0.8rem; font-weight: 700;
+  background: var(--color-primary); color: #fff;
+}
+html.dark .reco-item::before { color: #0e1512; }
+.reco-item-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.reco-item p { margin: var(--space-2) 0 var(--space-3); font-size: 0.9rem; color: var(--color-text-muted); max-width: 80ch; }
+.reco-done { font-size: 0.78rem; font-weight: 700; color: var(--color-primary-dark); }
+html.dark .reco-done { color: var(--color-primary); }
+
+/* Tarefa sugerida no checklist */
+.task-item.is-suggested {
+  background: var(--color-primary-light);
+  border-radius: var(--radius-sm);
+  padding-inline: var(--space-2);
+  margin-inline: calc(var(--space-2) * -1);
+}
+.reco-badge {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em;
+  padding: 0.15rem 0.5rem; border-radius: 999px;
+  background: var(--color-primary); color: #fff;
+}
+html.dark .reco-badge { color: #0e1512; }
+.task-item.flash { animation: flash 1.6s ease; }
+@keyframes flash { 0%, 40% { box-shadow: 0 0 0 3px var(--color-primary); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .task-item.flash { animation: none; } }
+
 /* ---- Tabela de relatório ---- */
 table.report { width: 100%; border-collapse: collapse; }
 table.report th, table.report td {
@@ -175,6 +235,58 @@ table.report th, table.report td {
 table.report thead th { color: var(--color-text-muted); font-weight: 600; }
 table.report tfoot th { border-top: 2px solid var(--color-border); border-bottom: none; }
 
+/* Resumo do relatório: total, escopos, produção e intensidade */
+.report-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+}
+.report-summary div { min-width: 0; }
+.report-summary dt { font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 0.15rem; }
+.report-summary dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* Origem do fator embaixo do valor, na tabela do relatório */
+.factor-src { display: block; font-size: 0.75rem; color: var(--color-text-muted); margin-top: 0.15rem; }
+
+/* Cabeçalho do relatório: projeto, mês de referência, origem dos dados */
+.report-kicker {
+  margin: 0 0 var(--space-3);
+  font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--color-primary-dark);
+}
+html.dark .report-kicker { color: var(--color-primary); }
+.report-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--space-4); margin: 0; }
+.report-meta div { min-width: 0; }
+.report-meta dt { font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 0.15rem; }
+.report-meta dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+
+/* A rolagem lateral, se precisar, fica DENTRO da tabela — nunca na página */
+.table-wrap { overflow-x: auto; }
+table.report tbody th.row-name { font-weight: 600; color: var(--color-text); }
+
+/* Celular: a tabela vira uma lista empilhada — cada fonte num bloco,
+   com o nome da coluna (data-label) ao lado de cada valor. */
+@media screen and (max-width: 600px) {
+  table.report thead { display: none; }
+  table.report, table.report tbody, table.report tfoot, table.report tr { display: block; width: 100%; }
+  table.report tbody tr { padding: var(--space-3) 0; border-bottom: 1px solid var(--color-border); }
+  table.report tbody th.row-name { display: block; border: 0; padding: 0 0 var(--space-2); font-size: 0.95rem; }
+  table.report tbody td {
+    display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3);
+    border: 0; padding: 0.2rem 0; text-align: right;
+  }
+  table.report tbody td::before {
+    content: attr(data-label);
+    flex-shrink: 0; text-align: left; font-size: 0.8rem; font-weight: 600; color: var(--color-text-muted);
+  }
+  table.report tbody td[colspan] { display: block; text-align: left; }
+  table.report .cell { min-width: 0; overflow-wrap: anywhere; }
+  table.report tfoot tr { display: flex; justify-content: space-between; padding-top: var(--space-3); }
+  table.report tfoot th { border: 0; padding: 0; }
+  .report-actions { flex-wrap: wrap; }
+}
+
 #reportTasks { list-style: none; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
 
 .report-actions { display: flex; gap: var(--space-3); margin: var(--space-4) 0; }
@@ -185,11 +297,20 @@ table.report tfoot th { border-top: 2px solid var(--color-border); border-bottom
    biblioteca extra. Estas regras escondem o que não interessa num
    relatório impresso (menu, abas, botões, sidebar). */
 @media print {
-  .site-header, .sidebar, .report-actions, .filter, #calcForm,
+  /* Sempre em fundo claro, mesmo com o tema escuro ligado */
+  :root, html.dark {
+    --color-bg: #fff; --color-bg-alt: #f3f5f4; --color-surface: #fff; --color-border: #cfd6d2;
+    --color-text: #000; --color-text-muted: #444; --color-primary: #1f7a4d; --color-primary-dark: #145c39;
+  }
+  .site-header, .sidebar, .report-actions, .filter, #calcForm, .notice,
   .app > .content > .tab:not(#tab-relatorio) {
     display: none !important;
   }
-  .app { display: block; }
+  #tab-relatorio { display: block !important; }
+  .app { display: block; padding: 0; }
   body { background: #fff; color: #000; }
-  .card { box-shadow: none; border: 1px solid #ccc; }
+  .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+  .table-wrap { overflow: visible; }
+  .tab > * + * { margin-top: 12pt; }
+  .content h1 { margin-bottom: 8pt; }
 }

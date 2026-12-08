@@ -54,7 +54,7 @@ window.EB_tasksProgress = EB_tasksProgress;
  *   - o resumo de tarefas da aba Relatório (via EB_renderReportTasks).
  */
 window.EB_updateKPIs = function () {
-  const data = EB_collect(true); // utils.js — já inclui tasksProgress
+  const data = EB_collect(); // utils.js — já inclui tasksProgress
   const prog = data.tasksProgress;
 
   document.getElementById('kpiTasks').textContent = prog.overall + '%';
