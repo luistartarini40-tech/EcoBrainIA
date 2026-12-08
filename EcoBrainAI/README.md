@@ -30,11 +30,15 @@ outras páginas:
 Todos os números dos painéis são **ilustrativos** e estão sinalizados
 como tal na página.
 
-**Formulário de demonstração:** hoje ele valida os campos e salva os
-dados apenas no navegador de quem preencheu (a página avisa isso).
-Para receber as solicitações por e-mail, crie um formulário gratuito
-em um serviço como o Formspree e cole o endereço na constante
-`FORM_ENDPOINT` em `assets/js/landing.js`.
+**Canal de contato (piloto):** hoje **não há canal de contato ativo**.
+Por isso a landing usa a calculadora como ação principal, esconde os
+botões "Conversar sobre um piloto" e mostra o formulário como
+"Formulário de teste" (avisa antes da digitação que nada é enviado nem
+salvo). Para ativar, preencha `CONTACT` no topo de
+`assets/js/landing.js` com **um** canal que alguém acompanhe:
+`formEndpoint` (ex.: um formulário gratuito do Formspree) ou `email`.
+Os botões de piloto aparecem sozinhos, e a mensagem "Recebemos sua
+mensagem" só aparece depois que o serviço confirma o envio.
 
 ## Idiomas (Português / Inglês)
 
@@ -248,6 +252,29 @@ passam por uma única função (`EB_runCalculation`, em `utils.js`):
 - Com qualquer campo inválido, nada é calculado, exportado ou salvo: o
   campo fica destacado com a mensagem do erro, e a seção de fatores se abre
   sozinha se o problema estiver lá dentro.
+
+### Origem dos dados
+
+Cada cálculo guarda de onde vieram os números, e isso aparece no
+relatório, no CSV e no PDF:
+
+- **Dados de demonstração** — exatamente o exemplo do primeiro acesso;
+- **Exemplo editado** — partiu do exemplo, mas algum consumo, produção
+  ou fator foi alterado (o nome do projeto e o mês não contam);
+- **Informados pelo usuário** — começou em branco ("Começar com meus
+  dados" ou "Novo");
+- **Origem não registrada** — projeto salvo por uma versão antiga.
+
+Salvar e reabrir o exemplo sem mudanças continua "Dados de demonstração".
+
+### Precisão dos números
+
+Fatores e quantidades aparecem com a precisão necessária para
+reconhecer o valor usado (0,00004 kg CO₂e/kWh; valores muito pequenos
+em notação científica, como 4 × 10⁻⁹). Cada linha do relatório mostra a
+conta (quantidade × fator = kg CO₂e), e o CSV leva o fator exato.
+Resultados que estouram o limite numérico (ex.: 1e308 × 2) são
+recusados com uma mensagem no campo.
 
 ### Gráfico "Fontes de Emissão"
 

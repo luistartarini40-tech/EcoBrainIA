@@ -4,8 +4,8 @@
    1. Menu mobile (abrir/fechar, Esc, clique fora)
    2. Borda do cabeçalho ao rolar
    3. Animação de entrada das seções
-   4. Botões "Solicitar demonstração" → levam ao formulário
-   5. Formulário de demonstração (validação + envio)
+   4. Canal de contato (CONTACT) e botões "Conversar sobre um piloto"
+   5. Formulário de piloto (validação + envio, ou modo de teste)
    6. Ano atual no rodapé
 
    Depende de i18n.js (função EB_tr) para as mensagens em PT/EN.
@@ -14,6 +14,29 @@
   'use strict';
 
   const t = (pt, en) => (window.EB_tr ? window.EB_tr(pt, en) : pt);
+
+  /* ---------- Canal de contato ----------
+     HOJE NÃO HÁ NENHUM CANAL DE CONTATO VERIFICADO. Por isso os dois
+     campos abaixo estão vazios, e a página:
+       - esconde os botões "Conversar sobre um piloto";
+       - mostra o formulário como "Formulário de teste", avisando ANTES
+         de a pessoa digitar que nada é enviado nem salvo.
+
+     Para ativar, preencha UM dos dois com um canal que funcione e que
+     alguém da equipe acompanhe:
+       formEndpoint: endereço de um serviço de formulários (ex.: criar
+                     um formulário gratuito no Formspree e colar aqui
+                     algo como 'https://formspree.io/f/xxxxxxx');
+       email:        e-mail da equipe (o botão abre o app de e-mail da
+                     pessoa com a mensagem pronta).
+     Com isso, os botões de piloto aparecem e o formulário passa a enviar
+     de verdade. A página só diz que a equipe recebeu a solicitação
+     depois que o serviço confirma o envio.
+  */
+  const CONTACT = { formEndpoint: '', email: '' };
+  const HAS_CHANNEL = !!(CONTACT.formEndpoint || CONTACT.email);
+  // landing.css usa este atributo para mostrar .needs-channel ou .no-channel
+  document.documentElement.dataset.contact = HAS_CHANNEL ? 'on' : 'off';
 
   /* ---------- 1. Menu mobile ---------- */
   const menuBtn = document.getElementById('menuBtn');
@@ -65,9 +88,10 @@
     revealEls.forEach((el) => el.classList.add('is-visible'));
   }
 
-  /* ---------- 4. Botões de demonstração ---------- */
-  // Rolam até o formulário e colocam o cursor no primeiro campo.
-  document.querySelectorAll('[data-demo]').forEach((link) => {
+  /* ---------- 4. Botões "Conversar sobre um piloto" ---------- */
+  // Só existem na tela quando há canal (ver CONTACT). Rolam até o
+  // formulário e colocam o cursor no primeiro campo.
+  document.querySelectorAll('[data-pilot]').forEach((link) => {
     link.addEventListener('click', (e) => {
       const form = document.getElementById('demoForm');
       if (!form) return;
@@ -79,18 +103,8 @@
     });
   });
 
-  /* ---------- 5. Formulário de demonstração ---------- */
-  /*
-    PARA RECEBER AS SOLICITAÇÕES DE VERDADE:
-    crie um formulário gratuito em um serviço como Formspree
-    (https://formspree.io) ou similar e cole o endereço abaixo,
-    ex.: 'https://formspree.io/f/abcdwxyz'.
-
-    Enquanto FORM_ENDPOINT estiver vazio, nada é enviado: os dados
-    ficam só no navegador de quem preencheu (localStorage) e a
-    mensagem avisa isso com transparência.
-  */
-  const FORM_ENDPOINT = '';
+  /* ---------- 5. Formulário de piloto ---------- */
+  // Sem canal: modo de teste (valida os campos, mas não envia nem salva).
 
   const form = document.getElementById('demoForm');
   const statusEl = document.getElementById('formStatus');
@@ -153,32 +167,40 @@
       button.disabled = true;
 
       try {
-        if (FORM_ENDPOINT) {
-          const res = await fetch(FORM_ENDPOINT, {
+        if (CONTACT.formEndpoint) {
+          const res = await fetch(CONTACT.formEndpoint, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
             body: JSON.stringify(data),
           });
           if (!res.ok) throw new Error(res.status);
+          // Só aqui (o serviço confirmou o envio) dizemos que foi recebido
           showStatus(t(
-            'Obrigado! Recebemos sua solicitação e entraremos em contato.',
-            'Thank you! We received your request and will get in touch.'
+            'Obrigado! Recebemos sua mensagem e vamos responder pelo e-mail informado.',
+            'Thank you! We received your message and will reply to the email you provided.'
+          ));
+        } else if (CONTACT.email) {
+          // Abre o app de e-mail da pessoa: a mensagem só chega quando ela enviar
+          const subject = t('Piloto EcoBrain.AI', 'EcoBrain.AI pilot');
+          const body = `${t('Nome', 'Name')}: ${data.nome}\n${t('Empresa', 'Company')}: ${data.empresa}\nE-mail: ${data.email}\n${t('Telefone', 'Phone')}: ${data.telefone}`;
+          window.location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+          showStatus(t(
+            `Abrimos seu aplicativo de e-mail com a mensagem pronta para ${CONTACT.email}. Ela só chega à equipe depois que você enviar o e-mail.`,
+            `We opened your email app with a message ready for ${CONTACT.email}. It only reaches the team after you send the email.`
           ));
         } else {
-          const saved = JSON.parse(localStorage.getItem('eb_demo_requests') || '[]');
-          saved.push({ ...data, data: new Date().toISOString() });
-          localStorage.setItem('eb_demo_requests', JSON.stringify(saved));
+          // Modo de teste: nada é enviado nem salvo (o aviso já estava na tela)
           showStatus(t(
-            'Formulário em fase de testes: seus dados foram validados e salvos apenas neste navegador. O envio para a equipe ainda será ativado.',
-            'This form is in testing: your details were validated and saved only in this browser. Sending to our team is not active yet.'
+            'Teste concluído: os campos foram validados, mas nada foi enviado nem salvo. Ainda não há um canal de contato ativo.',
+            'Test complete: the fields were validated, but nothing was sent or saved. There is no active contact channel yet.'
           ));
         }
         form.reset();
         inputs.forEach((i) => i.removeAttribute('aria-invalid'));
       } catch (err) {
         showStatus(t(
-          'Não foi possível enviar agora. Tente novamente em instantes.',
-          'We could not send your request right now. Please try again shortly.'
+          'Não foi possível enviar agora — a mensagem NÃO foi recebida. Tente novamente em instantes.',
+          'We could not send it right now — the message was NOT received. Please try again shortly.'
         ), true);
       } finally {
         button.disabled = false;

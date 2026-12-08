@@ -82,8 +82,10 @@
            ver como funciona. Some quando ela começa com os próprios
            dados, abre um projeto ou altera o consumo (ver demo.js). -->
       <div id="demoBanner" class="notice notice--demo" role="note">
-        <span><strong data-i18n="app.demo.label">Dados de demonstração</strong> —
+        <span id="demoText"><strong data-i18n="app.demo.label">Dados de demonstração</strong> —
           <span data-i18n="app.demo.text">os resultados vêm de um exemplo fictício: 50.000 kWh de eletricidade, 10.000 m³ de gás natural, 2.000 L de diesel e 10.000 unidades produzidas no mês, com fatores de emissão ilustrativos (total: 28,61 t CO₂e).</span></span>
+        <span id="editedText" hidden><strong data-i18n="app.demo.edited.label">Exemplo editado</strong> —
+          <span data-i18n="app.demo.edited.text">você alterou alguns valores do exemplo de demonstração. Os valores que não foram alterados continuam fictícios.</span></span>
         <button type="button" id="startOwn" class="btn primary btn-sm" data-i18n="app.demo.start">Começar com meus dados</button>
       </div>
 
@@ -177,7 +179,7 @@
             <div class="factor-grid">
               <fieldset class="factor">
                 <legend data-i18n="app.electricity">Eletricidade</legend>
-                <label><span data-i18n="app.data.fe.electricity">Eletricidade — kgCO₂e/kWh</span><input type="number" id="fe_electricity" min="0" step="any" value="0.085" inputmode="decimal" required />
+                <label><span data-i18n="app.data.fe.electricity">Eletricidade — kg CO₂e/kWh</span><input type="number" id="fe_electricity" min="0" step="any" value="0.085" inputmode="decimal" required />
                   <small class="field-error" id="err-fe_electricity" hidden></small></label>
                 <label><span data-i18n="app.data.fe.source">Fonte (opcional)</span><input type="text" id="src_fe_electricity" maxlength="120" placeholder="Ex.: órgão ou publicação" data-i18n-attr="placeholder:app.data.fe.source.ph" /></label>
                 <label><span data-i18n="app.data.fe.year">Ano de referência</span><input type="number" id="year_fe_electricity" min="1900" max="2100" step="1" inputmode="numeric" placeholder="Ex.: 2024" data-i18n-attr="placeholder:app.data.fe.year.ph" />
@@ -187,7 +189,7 @@
               </fieldset>
               <fieldset class="factor">
                 <legend data-i18n="app.gas">Gás Natural</legend>
-                <label><span data-i18n="app.data.fe.gas">Gás natural — kgCO₂e/m³</span><input type="number" id="fe_gas" min="0" step="any" value="1.9" inputmode="decimal" required />
+                <label><span data-i18n="app.data.fe.gas">Gás natural — kg CO₂e/m³</span><input type="number" id="fe_gas" min="0" step="any" value="1.9" inputmode="decimal" required />
                   <small class="field-error" id="err-fe_gas" hidden></small></label>
                 <label><span data-i18n="app.data.fe.source">Fonte (opcional)</span><input type="text" id="src_fe_gas" maxlength="120" placeholder="Ex.: órgão ou publicação" data-i18n-attr="placeholder:app.data.fe.source.ph" /></label>
                 <label><span data-i18n="app.data.fe.year">Ano de referência</span><input type="number" id="year_fe_gas" min="1900" max="2100" step="1" inputmode="numeric" placeholder="Ex.: 2024" data-i18n-attr="placeholder:app.data.fe.year.ph" />
@@ -197,7 +199,7 @@
               </fieldset>
               <fieldset class="factor">
                 <legend>Diesel</legend>
-                <label>Diesel — kgCO₂e/L<input type="number" id="fe_diesel" min="0" step="any" value="2.68" inputmode="decimal" required />
+                <label>Diesel — kg CO₂e/L<input type="number" id="fe_diesel" min="0" step="any" value="2.68" inputmode="decimal" required />
                   <small class="field-error" id="err-fe_diesel" hidden></small></label>
                 <label><span data-i18n="app.data.fe.source">Fonte (opcional)</span><input type="text" id="src_fe_diesel" maxlength="120" placeholder="Ex.: órgão ou publicação" data-i18n-attr="placeholder:app.data.fe.source.ph" /></label>
                 <label><span data-i18n="app.data.fe.year">Ano de referência</span><input type="number" id="year_fe_diesel" min="1900" max="2100" step="1" inputmode="numeric" placeholder="Ex.: 2024" data-i18n-attr="placeholder:app.data.fe.year.ph" />
@@ -297,6 +299,8 @@
             <div><dt data-i18n="app.report.month">Mês de referência</dt><dd id="repMonth">—</dd></div>
             <div><dt data-i18n="app.report.origin">Origem dos dados</dt><dd id="repOrigin">—</dd></div>
           </dl>
+          <!-- Deixa claro que é uma estimativa do protótipo (utils.js → renderReportHead) -->
+          <p class="report-note" id="repNote" hidden></p>
         </div>
         <div class="card">
           <dl class="report-summary">

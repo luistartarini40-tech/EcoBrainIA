@@ -44,6 +44,9 @@ const ERROR_FIELDS = ['referenceMonth', ...NUMBER_FIELDS, ...YEAR_FIELDS];
 // Não há fonte, ano ou região para eles: por isso aparecem como
 // "Valor ilustrativo" até a pessoa informar um fator com origem.
 const DEFAULT_FACTORS = { fe_electricity: 0.085, fe_gas: 1.9, fe_diesel: 2.68 };
+// Unidade de cada fator — a mesma no formulário, no relatório, no CSV e no PDF
+const FACTOR_UNITS = { fe_electricity: 'kg CO₂e/kWh', fe_gas: 'kg CO₂e/m³', fe_diesel: 'kg CO₂e/L' };
+window.EB_FACTOR_UNITS = FACTOR_UNITS;
 
 // Escapa texto digitado pela pessoa antes de colocar em innerHTML
 const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -59,6 +62,30 @@ window.EB_fmt = function (n, minDigits = 0, maxDigits = minDigits) {
   return new Intl.NumberFormat(locale, { minimumFractionDigits: minDigits, maximumFractionDigits: maxDigits }).format(n);
 };
 const fmt = (...args) => window.EB_fmt(...args);
+
+/**
+ * EB_fmtPrecise(n) — mostra o número com TODA a precisão necessária
+ * para reconhecer o valor digitado (até 10 algarismos significativos),
+ * no formato do idioma: 0,00004 continua 0,00004 (antes aparecia 0).
+ * Valores muito pequenos ou muito grandes vão em notação científica
+ * (ex.: 4 × 10⁻⁷). Zero é sempre "0".
+ */
+const SUPERSCRIPT = { '-': '⁻', '+': '', 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+window.EB_fmtPrecise = function (n) {
+  if (n === 0) return '0';
+  const locale = window.EB_lang && EB_lang() === 'en' ? 'en-US' : 'pt-BR';
+  const sig = (x) => new Intl.NumberFormat(locale, { maximumSignificantDigits: 10 }).format(x);
+  const a = Math.abs(n);
+  if (a >= 1e-6 && a < 1e15) return sig(n);
+  const [mantissa, exp] = n.toExponential().split('e');
+  return `${sig(Number(mantissa))} × 10${exp.split('').map((c) => SUPERSCRIPT[c]).join('')}`;
+};
+const fmtPrecise = (n) => window.EB_fmtPrecise(n);
+
+// kg CO₂e com 2 casas; abaixo de 0,005 kg (que viraria "0,00"),
+// mostra o valor exato para não esconder um resultado diferente de zero.
+const fmtKg = (n) => (n !== 0 && Math.abs(n) < 0.005 ? fmtPrecise(n) : fmt(n, 2));
+window.EB_fmtKg = fmtKg;
 
 /* ---------- Leitura e validação dos campos ---------- */
 
@@ -108,9 +135,14 @@ function factorInfo(id, value, meta) {
 }
 window.EB_factorInfo = factorInfo;
 
+// Fatores que de fato entraram na conta (consumo da fonte > 0)
+const CONSUMPTION_OF = { fe_electricity: 'electricity', fe_gas: 'gas', fe_diesel: 'diesel' };
+const usedFactors = (v) => FACTOR_FIELDS.filter((id) => v[CONSUMPTION_OF[id]] > 0);
+const hasReference = (m) => !!(m && (m.source || m.year || m.region));
+
 // Algum fator usado no cálculo é o ilustrativo, sem fonte?
 const usesIllustrative = (v) =>
-  FACTOR_FIELDS.some((id) => v[id] === DEFAULT_FACTORS[id] && !(v.meta[id].source || v.meta[id].year || v.meta[id].region));
+  usedFactors(v).some((id) => v[id] === DEFAULT_FACTORS[id] && !hasReference(v.meta[id]));
 window.EB_usesIllustrativeFactors = usesIllustrative;
 
 /** Atualiza o texto de origem embaixo de cada fator (aba Dados). */
@@ -147,6 +179,10 @@ function errorMessage(err) {
       : EB_tr('Campo obrigatório. Use 0 se não houver consumo.', 'Required. Use 0 if there is no consumption.');
   }
   if (err.code === 'negative') return EB_tr('O valor não pode ser negativo.', 'The value cannot be negative.');
+  if (err.code === 'overflow') {
+    return EB_tr('Valor grande demais: o resultado passa do limite que o cálculo consegue representar. Confira o número digitado.',
+      'Value too large: the result exceeds what the calculation can represent. Check the number you entered.');
+  }
   if (err.code === 'month') return EB_tr('Use o formato AAAA-MM (ex.: 2026-06).', 'Use the YYYY-MM format (e.g., 2026-06).');
   if (err.code === 'year') return EB_tr('Use um ano com 4 dígitos, entre 1900 e 2100.', 'Use a 4-digit year between 1900 and 2100.');
   return EB_tr('Digite um número válido.', 'Enter a valid number.');
@@ -295,6 +331,21 @@ function compute(v) {
 }
 window.EB_compute = compute;
 
+/** Campos responsáveis por um resultado que não é um número finito. */
+function nonFiniteErrors(v, r) {
+  const sources = [['electricity', 'ele_kg'], ['gas', 'gas_kg'], ['diesel', 'diesel_kg']];
+  let ids = sources.filter(([, kg]) => !Number.isFinite(r[kg])).map(([id]) => id);
+  if (!ids.length && !Number.isFinite(r.total_kg)) {
+    // cada fonte cabe, mas a soma estoura: marca as fontes com emissão
+    ids = sources.filter(([, kg]) => r[kg] !== 0).map(([id]) => id);
+  }
+  const errors = ids.map((id) => ({ id, code: 'overflow' }));
+  if (!errors.length && r.intensity !== null && !Number.isFinite(r.intensity)) {
+    errors.push({ id: 'production', code: 'overflow' });
+  }
+  return errors;
+}
+
 /**
  * EB_runCalculation({ focus, context }) — o ÚNICO caminho para
  * calcular. Se algum campo for inválido, mostra os erros e devolve
@@ -308,7 +359,19 @@ window.EB_runCalculation = function ({ focus = true, context = 'calc' } = {}) {
     return null;
   }
   clearErrors();
+  // Origem dos dados usados NESTE cálculo (demo.js) — é ela que vai
+  // para o relatório, o CSV e o PDF.
+  check.values.origin = window.EB_currentOrigin ? EB_currentOrigin() : 'unknown';
   const result = compute(check.values);
+  // Números enormes (ex.: 1e308 × 2) estouram para Infinity e geram
+  // NaN nos percentuais. Nada é mostrado, recomendado, salvo ou
+  // exportado: aparece um erro, e um resultado válido anterior que
+  // esteja na tela continua lá, com o aviso de desatualizado.
+  const overflow = nonFiniteErrors(check.values, result);
+  if (overflow.length) {
+    showErrors(overflow, { focus, context });
+    return null;
+  }
   EB_state.values = check.values;
   EB_state.result = result;
   EB_state.dirty = false;
@@ -318,14 +381,17 @@ window.EB_runCalculation = function ({ focus = true, context = 'calc' } = {}) {
 
 /* ---------- Exibição dos resultados ---------- */
 
-const tons = (kg) => fmt(kg / 1000, 2) + ' t';
-const intensityText = (r) =>
-  r.intensity === null ? EB_tr('Intensidade indisponível', 'Intensity unavailable') : fmt(r.intensity, 3);
+// Toneladas com 2 casas; menos de 5 kg (que viraria "0,00 t") vai em kg
+const tons = (kg) => (kg !== 0 && Math.abs(kg) < 5 ? fmtKg(kg) + ' kg' : fmt(kg / 1000, 2) + ' t');
+const intensityText = (r) => {
+  if (r.intensity === null) return EB_tr('Intensidade indisponível', 'Intensity unavailable');
+  return r.intensity !== 0 && Math.abs(r.intensity) < 0.0005 ? fmtPrecise(r.intensity) : fmt(r.intensity, 3);
+};
 window.EB_intensityText = intensityText;
 
 function productionText(v) {
   if (v.production === null) return EB_tr('Não informada', 'Not provided');
-  return fmt(v.production, 0, 2) + ' ' + EB_tr('unid.', 'units');
+  return fmtPrecise(v.production) + ' ' + EB_tr('unid.', 'units');
 }
 window.EB_productionText = productionText;
 
@@ -340,9 +406,14 @@ function monthText(month) {
 window.EB_monthText = monthText;
 
 const projectText = () => $('projectName').value.trim() || EB_tr('Sem nome', 'Untitled');
-const originText = () => (EB_state.isDemo
-  ? EB_tr('Dados de demonstração', 'Demo data')
-  : EB_tr('Informados pelo usuário', 'Entered by the user'));
+function originText(origin) {
+  const labels = {
+    demo: EB_tr('Dados de demonstração', 'Demo data'),
+    'edited-demo': EB_tr('Exemplo editado', 'Edited demo'),
+    user: EB_tr('Informados pelo usuário', 'Entered by the user'),
+  };
+  return labels[origin] || EB_tr('Origem não registrada', 'Origin not recorded');
+}
 window.EB_projectText = projectText;
 window.EB_originText = originText;
 
@@ -353,8 +424,32 @@ function renderReportHead(v) {
   const typed = readMonth();
   const month = v ? v.referenceMonth : (Number.isNaN(typed) ? null : typed);
   $('repMonth').textContent = monthText(month);
-  $('repOrigin').textContent = originText();
+  // Origem dos dados do cálculo mostrado; sem cálculo, a do formulário
+  $('repOrigin').textContent = originText(v ? v.origin : (window.EB_currentOrigin ? EB_currentOrigin() : null));
+  const note = reportNote(v);
+  $('repNote').textContent = note || '';
+  $('repNote').hidden = !note;
 }
+
+/**
+ * EB_reportNote(v) — aviso do relatório/CSV/PDF: é uma ESTIMATIVA do
+ * protótipo, não um inventário de emissões verificado. Mais explícito
+ * quando algum fator usado é o ilustrativo (sem fonte).
+ */
+function reportNote(v) {
+  if (!v) return '';
+  if (usesIllustrative(v)) {
+    return EB_tr('Estimativa feita com fatores de emissão ilustrativos, sem fonte oficial. Não é um inventário de emissões verificado.',
+      'Estimate made with illustrative emission factors that have no official source. This is not a verified emissions inventory.');
+  }
+  if (usedFactors(v).some((id) => !hasReference(v.meta[id]))) {
+    return EB_tr('Estimativa feita com fatores sem fonte informada. Não é um inventário de emissões verificado.',
+      'Estimate made with factors whose source was not provided. This is not a verified emissions inventory.');
+  }
+  return EB_tr('Estimativa calculada pelo protótipo com os fatores e as fontes informados. Não é um inventário de emissões verificado.',
+    'Estimate calculated by the prototype with the factors and sources provided. This is not a verified emissions inventory.');
+}
+window.EB_reportNote = reportNote;
 window.EB_renderReportHead = () => renderReportHead(EB_state.values);
 
 /**
@@ -386,7 +481,7 @@ function renderSources(v, r) {
     $('bar' + suffix).style.width = pct === null ? '0%' : pct.toFixed(2) + '%';
     $('val' + suffix).textContent = !r
       ? '—'
-      : `${fmt(r[kgKey], 0, 2)} kg CO₂e · ${pct === null ? '—' : fmt(pct, 1) + '%'}`;
+      : `${r[kgKey] !== 0 && Math.abs(r[kgKey]) < 0.01 ? fmtPrecise(r[kgKey]) : fmt(r[kgKey], 0, 2)} kg CO₂e · ${pct === null ? '—' : fmt(pct, 1) + '%'}`;
   });
   $('sourcesFactorNote').hidden = !(r && v && usesIllustrative(v));
 }
@@ -400,9 +495,9 @@ function renderReportTable(v, r) {
     return;
   }
   const rows = [
-    [EB_tr('Eletricidade (kWh)', 'Electricity (kWh)'), v.electricity, 'fe_electricity', 'kg/kWh', r.ele_kg],
-    [EB_tr('Gás natural (m³)', 'Natural gas (m³)'), v.gas, 'fe_gas', 'kg/m³', r.gas_kg],
-    ['Diesel (L)', v.diesel, 'fe_diesel', 'kg/L', r.diesel_kg],
+    [EB_tr('Eletricidade (kWh)', 'Electricity (kWh)'), v.electricity, 'fe_electricity', FACTOR_UNITS.fe_electricity, r.ele_kg],
+    [EB_tr('Gás natural (m³)', 'Natural gas (m³)'), v.gas, 'fe_gas', FACTOR_UNITS.fe_gas, r.gas_kg],
+    ['Diesel (L)', v.diesel, 'fe_diesel', FACTOR_UNITS.fe_diesel, r.diesel_kg],
   ];
   // Fator + origem do fator (fonte/ano/região, ou "ilustrativo").
   // data-label = nome da coluna, usado no celular, onde a tabela vira
@@ -414,11 +509,12 @@ function renderReportTable(v, r) {
   };
   body.innerHTML = rows
     .map(([name, qty, feId, unit, kg]) =>
-      `<tr><th scope="row" class="row-name">${name}</th><td data-label="${h.qty}"><span class="cell">${fmt(qty, 0, 2)}</span></td>` +
-      `<td data-label="${h.fe}"><span class="cell">${fmt(v[feId], 0, 4)} ${unit}<small class="factor-src">${esc(factorInfo(feId, v[feId], v.meta[feId]))}</small></span></td>` +
-      `<td data-label="${h.kg}"><span class="cell">${fmt(kg, 2)}</span></td></tr>`)
+      `<tr><th scope="row" class="row-name">${name}</th><td data-label="${h.qty}"><span class="cell">${fmtPrecise(qty)}</span></td>` +
+      `<td data-label="${h.fe}"><span class="cell">${fmtPrecise(v[feId])} ${unit}<small class="factor-src">${esc(factorInfo(feId, v[feId], v.meta[feId]))}</small></span></td>` +
+      // A conta escrita embaixo do resultado: quantidade × fator = kg
+      `<td data-label="${h.kg}"><span class="cell">${fmtKg(kg)}<small class="calc-trace">${fmtPrecise(qty)} × ${fmtPrecise(v[feId])} = ${fmtKg(kg)}</small></span></td></tr>`)
     .join('');
-  $('reportTotal').textContent = fmt(r.total_kg, 2);
+  $('reportTotal').textContent = fmtKg(r.total_kg);
 }
 
 /**
@@ -434,11 +530,11 @@ function renderResults() {
   $('kpiIntensityNote').hidden = !(r && r.intensity === null);
   $('scope1').textContent = r ? tons(r.scope1_kg) : dash;
   $('scope2').textContent = r ? tons(r.scope2_kg) : dash;
-  $('totalKg').textContent = r ? fmt(r.total_kg, 2) : dash;
+  $('totalKg').textContent = r ? fmtKg(r.total_kg) : dash;
 
-  $('sumTotal').textContent = r ? fmt(r.total_kg, 2) + ' kg CO₂e' : dash;
-  $('sumScope1').textContent = r ? fmt(r.scope1_kg, 2) + ' kg' : dash;
-  $('sumScope2').textContent = r ? fmt(r.scope2_kg, 2) + ' kg' : dash;
+  $('sumTotal').textContent = r ? fmtKg(r.total_kg) + ' kg CO₂e' : dash;
+  $('sumScope1').textContent = r ? fmtKg(r.scope1_kg) + ' kg CO₂e' : dash;
+  $('sumScope2').textContent = r ? fmtKg(r.scope2_kg) + ' kg CO₂e' : dash;
   $('sumProduction').textContent = r ? productionText(v) : dash;
   $('sumIntensity').textContent = r ? intensityText(r) : dash;
 
@@ -503,6 +599,8 @@ window.EB_collect = function () {
   });
 
   data.calc = EB_state.result && !EB_state.dirty ? EB_state.result : null;
+  // Origem: a do último cálculo (o "Salvar" sempre recalcula antes)
+  data.origin = data.calc ? EB_state.values.origin : (window.EB_currentOrigin ? EB_currentOrigin() : 'unknown');
   data.tasksProgress = EB_tasksProgress(data.tasks); // definida em kpis.js
   return data;
 };
@@ -534,7 +632,12 @@ window.EB_fill = function (d) {
     chk.checked = doneById.get(chk.id) || false;
   });
 
-  if (window.EB_setDemo) EB_setDemo(false); // um projeto salvo não é o exemplo
+  // Origem salva com o projeto. Exemplo (editado ou não) volta a ser
+  // comparado com os valores do exemplo; projetos antigos, sem esse
+  // registro, ficam como "Origem não registrada".
+  if (window.EB_setOriginBase) {
+    EB_setOriginBase(d.origin === 'demo' || d.origin === 'edited-demo' ? 'demo' : d.origin === 'user' ? 'user' : 'unknown');
+  }
   if (window.EB_clearRecommendations) EB_clearRecommendations(); // sugestões eram de outro projeto
   const ok = !!EB_runCalculation({ focus: true, context: 'open' });
   if (!ok) resetResults();
