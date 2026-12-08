@@ -300,6 +300,8 @@
     'app.report.summary': 'Plan Summary',
     'app.demo.label': 'Demo data',
     'app.demo.text': 'these results come from a fictional example: 50,000 kWh of electricity, 10,000 m³ of natural gas, 2,000 L of diesel and 10,000 units produced in the month, using illustrative emission factors (total: 28.61 t CO₂e).',
+    'app.demo.edited.label': 'Edited demo',
+    'app.demo.edited.text': 'you changed some values of the demo example. The values you did not change are still fictional.',
     'app.demo.start': 'Start with my data',
     'app.empty.text': 'No calculation yet. Fill in the input data and click Calculate.',
     'app.empty.go': 'Fill in data',

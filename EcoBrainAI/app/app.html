@@ -82,8 +82,10 @@
            ver como funciona. Some quando ela começa com os próprios
            dados, abre um projeto ou altera o consumo (ver demo.js). -->
       <div id="demoBanner" class="notice notice--demo" role="note">
-        <span><strong data-i18n="app.demo.label">Dados de demonstração</strong> —
+        <span id="demoText"><strong data-i18n="app.demo.label">Dados de demonstração</strong> —
           <span data-i18n="app.demo.text">os resultados vêm de um exemplo fictício: 50.000 kWh de eletricidade, 10.000 m³ de gás natural, 2.000 L de diesel e 10.000 unidades produzidas no mês, com fatores de emissão ilustrativos (total: 28,61 t CO₂e).</span></span>
+        <span id="editedText" hidden><strong data-i18n="app.demo.edited.label">Exemplo editado</strong> —
+          <span data-i18n="app.demo.edited.text">você alterou alguns valores do exemplo de demonstração. Os valores que não foram alterados continuam fictícios.</span></span>
         <button type="button" id="startOwn" class="btn primary btn-sm" data-i18n="app.demo.start">Começar com meus dados</button>
       </div>
 
@@ -297,6 +299,8 @@
             <div><dt data-i18n="app.report.month">Mês de referência</dt><dd id="repMonth">—</dd></div>
             <div><dt data-i18n="app.report.origin">Origem dos dados</dt><dd id="repOrigin">—</dd></div>
           </dl>
+          <!-- Deixa claro que é uma estimativa do protótipo (utils.js → renderReportHead) -->
+          <p class="report-note" id="repNote" hidden></p>
         </div>
         <div class="card">
           <dl class="report-summary">

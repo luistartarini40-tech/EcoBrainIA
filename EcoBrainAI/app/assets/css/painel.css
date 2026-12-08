@@ -261,6 +261,15 @@ html.dark .report-kicker { color: var(--color-primary); }
 .report-meta dt { font-size: 0.78rem; color: var(--color-text-muted); margin-bottom: 0.15rem; }
 .report-meta dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 
+.report-note {
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--color-border);
+  font-size: 0.85rem;
+  color: var(--color-text-muted);
+}
+.report-note[hidden] { display: none; }
+
 /* A rolagem lateral, se precisar, fica DENTRO da tabela — nunca na página */
 .table-wrap { overflow-x: auto; }
 table.report tbody th.row-name { font-weight: 600; color: var(--color-text); }

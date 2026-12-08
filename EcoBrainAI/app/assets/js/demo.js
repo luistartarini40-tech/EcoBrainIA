@@ -7,15 +7,27 @@
    "dados reais", um aviso "Dados de demonstração" fica no topo
    enquanto o exemplo estiver na tela.
 
-   O aviso some quando a pessoa:
-     - clica em "Começar com meus dados" (ou em "Novo");
-     - abre um projeto salvo;
-     - altera a produção ou algum consumo.
+   ORIGEM DOS DADOS — cada cálculo guarda de onde vieram os números:
+     'demo'        → "Dados de demonstração": exatamente o exemplo
+     'edited-demo' → "Exemplo editado": partiu do exemplo, mas algum
+                     valor (consumo, produção ou fator) foi alterado
+     'user'        → "Informados pelo usuário": começou em branco
+                     ("Começar com meus dados" ou "Novo")
+     'unknown'     → "Origem não registrada": projeto salvo por uma
+                     versão antiga do app, que não guardava a origem
+
+   Enquanto a "base" for o exemplo, a origem é decidida comparando o
+   formulário com os valores do exemplo — assim, mudar só a produção
+   vira "Exemplo editado" (o resto ainda é fictício), e salvar e
+   reabrir o exemplo sem mudanças continua "Dados de demonstração".
+   O nome do projeto e o mês de referência não contam: dar nome ao
+   exemplo não transforma os números em dados reais.
 
    Funções globais:
-     EB_startFresh()  → limpa o exemplo e abre o formulário vazio
-     EB_loadDemo()    → volta a carregar o exemplo
-     EB_setDemo(bool) → liga/desliga o aviso
+     EB_startFresh()       → limpa o exemplo e abre o formulário vazio
+     EB_loadDemo()         → volta a carregar o exemplo
+     EB_currentOrigin()    → origem dos valores que estão no formulário
+     EB_setOriginBase(b)   → 'demo' | 'user' | 'unknown'
    ============================================================ */
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -25,18 +37,36 @@
   const DEFAULT_FACTORS = { fe_electricity: 0.085, fe_gas: 1.9, fe_diesel: 2.68 };
   const FACTOR_IDS = Object.keys(DEFAULT_FACTORS);
 
-  EB_state.isDemo = true; // a página abre com o exemplo
+  EB_state.originBase = 'demo'; // a página abre com o exemplo
+
+  // O formulário ainda tem EXATAMENTE os valores do exemplo?
+  function matchesDemo() {
+    const same = (id, v) => $(id).value.trim() !== '' && Number($(id).value) === v;
+    return Object.entries(DEMO).every(([id, v]) => same(id, v)) &&
+      FACTOR_IDS.every((id) => same(id, DEFAULT_FACTORS[id]) &&
+        !$('src_' + id).value.trim() && !$('year_' + id).value.trim() && !$('region_' + id).value.trim());
+  }
+
+  window.EB_currentOrigin = function () {
+    const base = EB_state.originBase;
+    if (base === 'demo') return matchesDemo() ? 'demo' : 'edited-demo';
+    return base === 'user' ? 'user' : 'unknown';
+  };
 
   function syncNotices() {
-    $('demoBanner').hidden = !EB_state.isDemo;
+    const origin = EB_currentOrigin();
+    const isDemo = origin === 'demo' || origin === 'edited-demo';
+    $('demoBanner').hidden = !isDemo;
+    $('demoText').hidden = origin !== 'demo';
+    $('editedText').hidden = origin !== 'edited-demo';
     if (window.EB_renderReportHead) EB_renderReportHead(); // "Origem dos dados" no relatório
     // Estado vazio: sem cálculo na tela (e sem exemplo)
-    $('emptyNotice').hidden = !!EB_state.result || EB_state.isDemo;
+    $('emptyNotice').hidden = !!EB_state.result || EB_state.originBase === 'demo';
   }
   window.EB_syncNotices = syncNotices;
 
-  window.EB_setDemo = function (on) {
-    EB_state.isDemo = !!on;
+  window.EB_setOriginBase = function (base) {
+    EB_state.originBase = base;
     syncNotices();
   };
 
@@ -68,8 +98,8 @@
     uncheckTasks();
     if (window.EB_clearRecommendations) EB_clearRecommendations(); // tasks.js
     EB_showErrors([], { focus: false });
+    EB_setOriginBase('user');   // dados próprios a partir daqui
     EB_resetResults();          // utils.js — resultados viram "—"
-    EB_setDemo(false);
     EB_updateKPIs();
     EB_showTab('dados');
     $('projectName').focus();
@@ -85,7 +115,7 @@
     resetFactors();
     uncheckTasks();
     if (window.EB_clearRecommendations) EB_clearRecommendations();
-    EB_setDemo(true);
+    EB_setOriginBase('demo');
     EB_runCalculation({ focus: false });
     EB_updateKPIs();
     EB_showTab('dashboard');
@@ -98,10 +128,9 @@
     $('electricity').focus();
   });
 
-  // Mexeu na produção ou no consumo → deixou de ser o exemplo
-  $('calcForm').addEventListener('input', (e) => {
-    if (EB_state.isDemo && ['production', 'electricity', 'gas', 'diesel'].includes(e.target.id)) EB_setDemo(false);
-  });
+  // Qualquer mudança no formulário pode transformar o exemplo em
+  // "Exemplo editado" (ou de volta, se o valor original for digitado)
+  $('calcForm').addEventListener('input', syncNotices);
 
   syncNotices();
 })();

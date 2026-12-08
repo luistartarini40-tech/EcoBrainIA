@@ -308,6 +308,9 @@ window.EB_runCalculation = function ({ focus = true, context = 'calc' } = {}) {
     return null;
   }
   clearErrors();
+  // Origem dos dados usados NESTE cálculo (demo.js) — é ela que vai
+  // para o relatório, o CSV e o PDF.
+  check.values.origin = window.EB_currentOrigin ? EB_currentOrigin() : 'unknown';
   const result = compute(check.values);
   EB_state.values = check.values;
   EB_state.result = result;
@@ -340,9 +343,14 @@ function monthText(month) {
 window.EB_monthText = monthText;
 
 const projectText = () => $('projectName').value.trim() || EB_tr('Sem nome', 'Untitled');
-const originText = () => (EB_state.isDemo
-  ? EB_tr('Dados de demonstração', 'Demo data')
-  : EB_tr('Informados pelo usuário', 'Entered by the user'));
+function originText(origin) {
+  const labels = {
+    demo: EB_tr('Dados de demonstração', 'Demo data'),
+    'edited-demo': EB_tr('Exemplo editado', 'Edited demo'),
+    user: EB_tr('Informados pelo usuário', 'Entered by the user'),
+  };
+  return labels[origin] || EB_tr('Origem não registrada', 'Origin not recorded');
+}
 window.EB_projectText = projectText;
 window.EB_originText = originText;
 
@@ -353,8 +361,27 @@ function renderReportHead(v) {
   const typed = readMonth();
   const month = v ? v.referenceMonth : (Number.isNaN(typed) ? null : typed);
   $('repMonth').textContent = monthText(month);
-  $('repOrigin').textContent = originText();
+  // Origem dos dados do cálculo mostrado; sem cálculo, a do formulário
+  $('repOrigin').textContent = originText(v ? v.origin : (window.EB_currentOrigin ? EB_currentOrigin() : null));
+  const note = reportNote(v);
+  $('repNote').textContent = note || '';
+  $('repNote').hidden = !note;
 }
+
+/**
+ * EB_reportNote(v) — aviso do relatório/CSV/PDF: é uma ESTIMATIVA do
+ * protótipo, não um inventário de emissões verificado. Mais explícito
+ * quando algum fator usado é o ilustrativo (sem fonte).
+ */
+function reportNote(v) {
+  if (!v) return '';
+  return usesIllustrative(v)
+    ? EB_tr('Estimativa feita com fatores de emissão ilustrativos, sem fonte oficial. Não é um inventário de emissões verificado.',
+      'Estimate made with illustrative emission factors that have no official source. This is not a verified emissions inventory.')
+    : EB_tr('Estimativa calculada pelo protótipo com os fatores informados. Não é um inventário de emissões verificado.',
+      'Estimate calculated by the prototype with the factors provided. This is not a verified emissions inventory.');
+}
+window.EB_reportNote = reportNote;
 window.EB_renderReportHead = () => renderReportHead(EB_state.values);
 
 /**
@@ -503,6 +530,8 @@ window.EB_collect = function () {
   });
 
   data.calc = EB_state.result && !EB_state.dirty ? EB_state.result : null;
+  // Origem: a do último cálculo (o "Salvar" sempre recalcula antes)
+  data.origin = data.calc ? EB_state.values.origin : (window.EB_currentOrigin ? EB_currentOrigin() : 'unknown');
   data.tasksProgress = EB_tasksProgress(data.tasks); // definida em kpis.js
   return data;
 };
@@ -534,7 +563,12 @@ window.EB_fill = function (d) {
     chk.checked = doneById.get(chk.id) || false;
   });
 
-  if (window.EB_setDemo) EB_setDemo(false); // um projeto salvo não é o exemplo
+  // Origem salva com o projeto. Exemplo (editado ou não) volta a ser
+  // comparado com os valores do exemplo; projetos antigos, sem esse
+  // registro, ficam como "Origem não registrada".
+  if (window.EB_setOriginBase) {
+    EB_setOriginBase(d.origin === 'demo' || d.origin === 'edited-demo' ? 'demo' : d.origin === 'user' ? 'user' : 'unknown');
+  }
   if (window.EB_clearRecommendations) EB_clearRecommendations(); // sugestões eram de outro projeto
   const ok = !!EB_runCalculation({ focus: true, context: 'open' });
   if (!ok) resetResults();
