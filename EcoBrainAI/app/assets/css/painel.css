@@ -247,6 +247,8 @@ table.report tfoot th { border-top: 2px solid var(--color-border); border-bottom
 .report-summary dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 
 /* Origem do fator embaixo do valor, na tabela do relatório */
+/* Conta escrita embaixo do resultado: quantidade × fator = kg */
+.calc-trace { display: block; font-size: 0.75rem; color: var(--color-text-muted); margin-top: 0.15rem; font-variant-numeric: tabular-nums; white-space: normal; }
 .factor-src { display: block; font-size: 0.75rem; color: var(--color-text-muted); margin-top: 0.15rem; }
 
 /* Cabeçalho do relatório: projeto, mês de referência, origem dos dados */
